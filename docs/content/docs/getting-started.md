@@ -82,3 +82,9 @@ gobag pack --bag ./client-a -o client-a.gobag.tar.zst
 # 4. Onsite (--offline is the default): drop into a pre-wired subshell directly against the archive
 gobag run --bag ./client-a.gobag.tar.zst
 ```
+
+## Next Steps
+
+- **[Supported Ecosystems](../ecosystems/)**: Step-by-step online bag creation and onsite offline usage guides for `uv`/`pip`, `npm`, Terraform, Helm, OCI, Git, GitHub Releases, and direct URLs.
+- **[Mixed-Package Playbooks & Examples](../examples/)**: Complete end-to-end recipes combining Terraform modules, Helm charts, OCI images, Python, npm, and CLI tools in a single bag.
+- **[Declarative Manifest (`gobag.yaml`)](../manifest/)**: Full schema reference for reproducible multi-architecture bags.
