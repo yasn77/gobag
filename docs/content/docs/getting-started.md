@@ -6,7 +6,7 @@ icon: "rocket_launch"
 ---
 
 <p align="center">
-  <img src="/images/gobag-logo.png" alt="gobag Go Gopher carrying a tactical go-bag" width="160" />
+  <img src="../../images/gobag-logo.png" alt="gobag Go Gopher carrying a tactical go-bag" width="160" />
 </p>
 
 `gobag` is a single static Go binary (`CGO_ENABLED=0` for Linux, macOS, and Windows) and a runnable OCI container image designed for engineers working onsite in restricted or air-gapped client networks.
@@ -15,7 +15,7 @@ icon: "rocket_launch"
 
 Unlike a forward MITM proxy, `gobag` exposes native, path-scoped registry endpoints on `127.0.0.1:8080` (or inside an onsite container). Developer tools talk to `gobag` through their built-in mirror settings—meaning **client internal APIs (Kubernetes, vSphere, Vault, private Git, and cloud control planes) are never intercepted, decrypted, or logged**.
 
-![gobag System Architecture](/images/gobag-architecture.svg)
+![gobag System Architecture](../../images/gobag-architecture.svg)
 
 ## End-to-End Consultancy Workflow
 
@@ -23,7 +23,7 @@ Unlike a forward MITM proxy, `gobag` exposes native, path-scoped registry endpoi
 2. **Portable Packing**: Package the verified bag into a single compressed `.gobag.tar.zst` archive—or directly into a self-contained runnable OCI image (`gobag pack --pack-format oci`) with no Docker daemon required.
 3. **Onsite Air-Gapped Replay**: Run `gobag run --bag ./client-a.gobag.tar.zst` to extract the archive transparently into a temporary directory, launch a pre-configured `[gobag]` subshell, and execute `uv`, `npm`, `terraform`, `helm`, and `git` completely offline.
 
-![Online Sync, Packing, and Air-Gapped Replay](/images/gobag-workflow.svg)
+![Online Sync, Packing, and Air-Gapped Replay](../../images/gobag-workflow.svg)
 
 ## Installation
 

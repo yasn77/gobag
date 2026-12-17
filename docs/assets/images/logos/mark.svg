@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="gobag">
+  <rect x="3" y="9" width="26" height="20" rx="4" fill="#2D3142"/>
+  <path d="M11 9V6.5A2.5 2.5 0 0 1 13.5 4h5A2.5 2.5 0 0 1 21 6.5V9" fill="none" stroke="#2D3142" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="13.5" y="8" width="5" height="4" rx="1" fill="#BF4520"/>
+  <polygon points="16,14 21,17 16,20 11,17" fill="#38BDF8"/>
+  <polygon points="11,17 16,20 16,25 11,22" fill="#00ADD8"/>
+  <polygon points="21,17 16,20 16,25 21,22" fill="#7DD3FC"/>
+</svg>
