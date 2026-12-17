@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 32" width="132" height="32" role="img" aria-label="gobag">
+  <rect x="2" y="8" width="24" height="20" rx="4" fill="#2D3142"/>
+  <path d="M9 8V5.5A2.5 2.5 0 0 1 11.5 3h5A2.5 2.5 0 0 1 19 5.5V8" fill="none" stroke="#2D3142" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="11.5" y="7" width="5" height="4" rx="1" fill="#BF4520"/>
+  <polygon points="14,13 19,16 14,19 9,16" fill="#38BDF8"/>
+  <polygon points="9,16 14,19 14,24 9,21" fill="#00ADD8"/>
+  <polygon points="19,16 14,19 14,24 19,21" fill="#7DD3FC"/>
+  <text x="34" y="23" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.03em" fill="currentColor">gobag</text>
+</svg>

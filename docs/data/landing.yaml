@@ -1,0 +1,90 @@
+# Landing page configuration for gobag (Hugo Lotus Docs)
+
+hero:
+  enable: true
+  weight: 10
+  template: hero
+
+  backgroundImage:
+    path: "images/templates/hero"
+    filename:
+      desktop: "gradient-desktop.webp"
+      mobile: "gradient-mobile.webp"
+
+  badge:
+    text: Pure Go · Zero CGO · Air-Gap Ready
+    color: primary
+    pill: true
+    soft: true
+
+  title: "gobag"
+  subtitle: Your **portable offline dependency registry**, project hydrator, and artefact bag for air-gapped client environments. Pack `uv`, `npm`, `Terraform`, `Helm`, `OCI`, `Git`, and CLI binaries once online—replay onsite with **zero client-traffic interception**.
+
+  image:
+    path: "images"
+    filename: "gobag-logo.png"
+    alt: "gobag Go Gopher carrying a tactical go-bag"
+    boxShadow: false
+    rounded: false
+
+  ctaButton:
+    icon: rocket_launch
+    btnText: "Get Started"
+    url: "docs/getting-started/"
+  cta2Button:
+    icon: smart_toy
+    btnText: "AI Agent Setup"
+    url: "docs/ai-agent-setup/"
+
+  info: "**Open Source** · MIT Licence · Single static binary for Linux, macOS, and Windows plus runnable OCI images."
+
+featureGrid:
+  enable: true
+  weight: 20
+  template: feature grid
+
+  title: Built for Air-Gapped Fieldwork
+  subtitle: Native multi-protocol mirroring without MITM proxies, corporate Root CA battles, or editing client project files.
+
+  items:
+    - title: Zero Client-Traffic Interception
+      icon: shield
+      description: Native path-scoped registry endpoints on localhost or an onsite container. Client Kubernetes APIs, Vault, vSphere, private Git, and cloud control planes never touch gobag.
+
+    - title: Multi-Architecture Sync
+      icon: devices
+      description: Pull wheels, npm native bindings, Terraform providers, OCI images, and GitHub Releases for linux/amd64, darwin/arm64, and windows/amd64 from a single machine.
+
+    - title: Declarative gobag.yaml
+      icon: description
+      description: Check a single manifest into Git to auto-discover uv.lock, package-lock.json, .terraform.lock.hcl, and Chart.lock alongside GitHub Releases and direct URLs.
+
+    - title: Transparent Archive Execution
+      icon: archive
+      description: Run gobag run --bag client.gobag.tar.zst (or .oci.tar) directly—extracting behind the scenes into a temporary directory, launching a pre-wired subshell, and cleaning up on exit.
+
+    - title: Runnable OCI Container Bags
+      icon: inventory_2
+      description: Package bags into self-contained runnable OCI images purely in Go with zero Docker daemon required—load onsite and run docker run -p 8080:8080 for the whole team.
+
+    - title: Zero-Edit Project Hydration
+      icon: water_drop
+      description: Materialize Helm charts/*.tgz and Terraform .terraform/modules/ in place, rewrite npm lockfile hosts, and scope Git insteadOf rules automatically without editing client repos.
+
+    - title: Rich CLI & Bubble Tea TUI
+      icon: terminal
+      description: Explore packages, inspect deduplicated storage bar charts, verify SHA-256 integrity, and clear offline misses in an interactive terminal UI with an animated Go Gopher splash screen.
+
+    - title: Built-In Environment Doctor
+      icon: health_and_safety
+      description: Run gobag doctor before going onsite to check installed CLIs, catch hijacking HTTP_PROXY settings, spot conflicting .npmrc or .terraformrc files, and validate bag health.
+
+    - title: AI Agent Skills & Prompt
+      icon: smart_toy
+      description: Run gobag skills install to teach Claude Code, Antigravity, OpenCode, and Codex how to prepare, synchronize, verify, and run gobag bags automatically.
+
+# Explicitly disable the default Lotus Docs theme comparison block
+imageCompare:
+  enable: false
+  weight: 30
+  template: image compare
