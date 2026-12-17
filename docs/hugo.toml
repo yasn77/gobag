@@ -55,9 +55,3 @@ enableGitInfo = false
   url = "/docs/ai-agent-setup/"
   identifier = "ai-agent"
   weight = 20
-
-[[menu.primary]]
-  name = "GitHub"
-  url = "https://github.com/yasn77/gobag"
-  identifier = "github"
-  weight = 30
