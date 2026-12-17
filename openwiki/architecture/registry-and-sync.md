@@ -1,11 +1,11 @@
 ---
 type: architecture
 title: Registry Server, Manifest Sync, and Core Adapters
-description: Explains how gobag's HTTP registry server, offline miss tracking, declarative gobag.yaml manifest loader, and GitHub Releases and direct URL adapters work together.
-tags: [architecture, server, manifest, adapters, releases, urls]
+description: Explains how gobag's HTTP registry server, HIT/CACHED/MISS telemetry, --offline default vs --no-offline pull-through mode, declarative gobag.yaml manifest loader, and GitHub Releases and direct URL adapters work together.
+tags: [architecture, server, manifest, adapters, releases, urls, pull-through]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-17T20:24:27.007Z
+    at: 2026-12-17T21:16:48.079Z
 sources:
   - id: openwiki-source-339c26a22a09733d347e1f17
     resource: repo://internal/adapters/raw/raw.go
@@ -15,20 +15,20 @@ sources:
     resource: repo://internal/manifest/manifest.go
   - id: openwiki-source-7d4ac4eaf17b216fdc5fd692
     resource: repo://internal/server/server.go
-generated: { by: "antigravity", at: "2026-12-17T20:24:27.007Z" }
+generated: { by: "antigravity", at: "2026-12-17T21:16:48.079Z" }
 ---
 
 # Registry Server, Manifest Sync, and Core Adapters
 
-<!-- openwiki: broken internal link [/openwiki/architecture/ecosystem-adapters.md] link "/openwiki/architecture/ecosystem-adapters.md" is root-absolute, which no real consumer resolves against the repository root (not a coding agent reading the page, not GitHub's Markdown renderer, not a local viewer); use a path relative to this file instead. Fix the href or restore the target, then delete this comment. -->
-`gobag` avoids unscoped MITM interception by serving native, path-scoped registry endpoints backed by a shared content-addressed bag store. Online synchronization populates the bag declaratively from `gobag.yaml` or ad-hoc commands, whilst offline serving answers requests directly from disk and logs misses for later remediation. For the package and infrastructure ecosystem adapters (`pypi`, `npm`, `terraform`, `git`, `helm`, `oci`), see [Ecosystem Registry Adapters and Hydration](/openwiki/architecture/ecosystem-adapters.md).
+`gobag` avoids unscoped MITM interception by serving native, path-scoped registry endpoints backed by a shared content-addressed bag store. Bags can be populated either declaratively from `gobag.yaml` (`gobag sync`) or live via pull-through caching (`gobag serve --no-offline` / `gobag run --no-offline`), whilst strict offline serving (`--offline`, the default) answers requests exclusively from disk and logs misses for later remediation. For the package and infrastructure ecosystem adapters (`pypi`, `npm`, `terraform`, `git`, `helm`, `oci`), see [Ecosystem Registry Adapters and Hydration](./ecosystem-adapters.md).
 
 ## HTTP Registry Server (`internal/server`)
 
 `server.New` builds an `http.ServeMux` registering diagnostic endpoints (`/_gobag/health`, `/_gobag/stats`, `/_gobag/misses`) alongside each mounted `Adapter` (identified by `Ecosystem()` and URL `Prefix()`).
 
-- **Request Wrapping & Miss Recording**: Every adapter handler is wrapped in `wrapHandler`, which captures the response status code. Any `404 Not Found` or `503 Service Unavailable` response is persisted to the bag's `misses` table via `Store.RecordMiss`, and unknown top-level paths are likewise recorded.
-- **Range & Caching Semantics**: `ServeArtifactBlob` opens the CAS blob file as an `io.ReadSeeker` and delegates to `http.ServeContent`, providing full HTTP `Range` (`206 Partial Content`), `ETag` (set to the blob's SHA-256), and diagnostic `X-Gobag-Hit` / `X-Gobag-SHA256` headers without buffering payloads in memory.
+- **Request Wrapping, Pull-Through Telemetry & Miss Recording**: Every adapter handler is wrapped in `wrapHandler`, which captures the response status code and inspects `X-Gobag-Cached` before invoking `OnRequest(status, ecosystem, method, path, dur, hit, cached)`. Any `404 Not Found` or `503 Service Unavailable` response is persisted to the bag's `misses` table via `Store.RecordMiss`, and unknown top-level paths are likewise recorded.
+- **Range & Caching Semantics**: `ServeArtifactBlob` opens the CAS blob file as an `io.ReadSeeker` and delegates to `http.ServeContent`, providing full HTTP `Range` (`206 Partial Content`), `ETag` (set to the blob's SHA-256), and diagnostic `X-Gobag-Hit` / `X-Gobag-SHA256` headers without buffering payloads in memory. `ServePulledArtifactBlob` marks freshly pulled-through artefacts with `X-Gobag-Hit: false` and `X-Gobag-Cached: true` before delegating to `ServeArtifactBlob`.
+- **Offline Default vs Live Pull-Through**: `Options.Online` defaults to `false` (`--offline`), instructing every adapter to serve strictly from local storage. When enabled (`--no-offline` / `--online`), adapters check local cache first and pull misses from upstream into the bag.
 - **Graceful Lifecycle**: `Start` binds TCP (with optional TLS via `TLSCert`/`TLSKey`) and returns the bound address (supporting ephemeral `:0` ports), whilst `Shutdown` drains active connections cleanly.
 
 ## Declarative Manifest & Platform Normalization (`internal/manifest`)

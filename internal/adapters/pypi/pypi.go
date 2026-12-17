@@ -9,10 +9,12 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/yasn77/gobag/internal/manifest"
 	"github.com/yasn77/gobag/internal/server"
@@ -32,18 +34,79 @@ func NormalizeName(name string) string {
 	return strings.ToLower(normRe.ReplaceAllString(strings.TrimSpace(name), "-"))
 }
 
+type upstreamPyPIFile struct {
+	Pkg            string
+	Version        string
+	Filename       string
+	URL            string
+	SHA256         string
+	RequiresPython string
+}
+
 // Adapter serves PEP 503 (HTML) and PEP 691 (JSON) Simple API under /pypi/.
 type Adapter struct {
 	Upstream string
 	Client   *http.Client
+
+	mu            sync.RWMutex
+	upstreamFiles map[string]upstreamPyPIFile
+	pullMu        sync.Mutex
+	pullLocks     map[string]*sync.Mutex
 }
 
 // NewAdapter constructs the PyPI HTTP adapter.
 func NewAdapter(upstream string) *Adapter {
 	if upstream == "" {
+		upstream = os.Getenv("GOBAG_PYPI_UPSTREAM")
+	}
+	if upstream == "" {
 		upstream = DefaultUpstream
 	}
-	return &Adapter{Upstream: strings.TrimSuffix(upstream, "/")}
+	return &Adapter{
+		Upstream:      strings.TrimSuffix(upstream, "/"),
+		upstreamFiles: make(map[string]upstreamPyPIFile),
+		pullLocks:     make(map[string]*sync.Mutex),
+	}
+}
+
+func (a *Adapter) httpClient() *http.Client {
+	if a.Client != nil {
+		return a.Client
+	}
+	return http.DefaultClient
+}
+
+func (a *Adapter) rememberUpstreamFile(servePath string, f upstreamPyPIFile) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.upstreamFiles == nil {
+		a.upstreamFiles = make(map[string]upstreamPyPIFile)
+	}
+	a.upstreamFiles[servePath] = f
+}
+
+func (a *Adapter) getUpstreamFile(servePath string) (upstreamPyPIFile, bool) {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	if a.upstreamFiles == nil {
+		return upstreamPyPIFile{}, false
+	}
+	f, ok := a.upstreamFiles[servePath]
+	return f, ok
+}
+
+func (a *Adapter) lockPath(servePath string) *sync.Mutex {
+	a.pullMu.Lock()
+	defer a.pullMu.Unlock()
+	if a.pullLocks == nil {
+		a.pullLocks = make(map[string]*sync.Mutex)
+	}
+	m, ok := a.pullLocks[servePath]
+	if !ok {
+		m = &sync.Mutex{}
+		a.pullLocks[servePath] = m
+	}
+	return m
 }
 
 func (a *Adapter) Ecosystem() string { return EcosystemName }
@@ -117,49 +180,114 @@ func (a *Adapter) serveRootIndex(w http.ResponseWriter, r *http.Request, st *sto
 	_, _ = io.WriteString(w, b.String())
 }
 
+type projectIndexFile struct {
+	Filename       string            `json:"filename"`
+	URL            string            `json:"url"`
+	Hashes         map[string]string `json:"hashes"`
+	Size           int64             `json:"size,omitempty"`
+	RequiresPython string            `json:"requires-python,omitempty"`
+}
+
+func (a *Adapter) fetchUpstreamProject(ctx context.Context, pkg string) ([]projectIndexFile, error) {
+	upstream := strings.TrimSuffix(a.Upstream, "/")
+	if upstream == "" {
+		upstream = DefaultUpstream
+	}
+	reqURL := fmt.Sprintf("%s/%s/", upstream, url.PathEscape(pkg))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", pep691MediaType)
+	req.Header.Set("User-Agent", "gobag")
+
+	resp, err := a.httpClient().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("upstream pypi %s returned HTTP %d", reqURL, resp.StatusCode)
+	}
+
+	var proj simpleProjectResponse
+	if err := json.NewDecoder(resp.Body).Decode(&proj); err != nil {
+		return nil, err
+	}
+
+	files := make([]projectIndexFile, 0, len(proj.Files))
+	for _, f := range proj.Files {
+		if f.Filename == "" || f.URL == "" {
+			continue
+		}
+		servePath := fmt.Sprintf("/pypi/files/%s/%s", pkg, f.Filename)
+		absURL := resolveFileURL(reqURL, f.URL)
+		ver := extractVersionFromFilename(f.Filename, pkg)
+		sha := ""
+		if f.Hashes != nil {
+			sha = f.Hashes["sha256"]
+		}
+		a.rememberUpstreamFile(servePath, upstreamPyPIFile{
+			Pkg:            pkg,
+			Version:        ver,
+			Filename:       f.Filename,
+			URL:            absURL,
+			SHA256:         sha,
+			RequiresPython: f.RequiresPython,
+		})
+		hashes := map[string]string{}
+		if sha != "" {
+			hashes["sha256"] = sha
+		}
+		files = append(files, projectIndexFile{
+			Filename:       f.Filename,
+			URL:            servePath,
+			Hashes:         hashes,
+			RequiresPython: f.RequiresPython,
+		})
+	}
+	return files, nil
+}
+
 func (a *Adapter) serveProjectIndex(w http.ResponseWriter, r *http.Request, st *store.Store, pkg string, online bool) {
 	items, err := st.List(store.ListFilter{Ecosystem: EcosystemName, Name: pkg})
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	if len(items) == 0 && online {
-		// Pull-through latest release for current platform on cache miss.
-		pulled, pullErr := PullPackage(r.Context(), st, PullOptions{
-			Client:    a.Client,
-			Upstream:  a.Upstream,
-			Spec:      pkg,
-			Platforms: []string{manifest.DefaultPlatform()},
-		})
-		if pullErr == nil && len(pulled) > 0 {
-			items, _ = st.List(store.ListFilter{Ecosystem: EcosystemName, Name: pkg})
+
+	var files []projectIndexFile
+	seen := make(map[string]struct{})
+	if online {
+		if upFiles, upErr := a.fetchUpstreamProject(r.Context(), pkg); upErr == nil && len(upFiles) > 0 {
+			for _, uf := range upFiles {
+				seen[uf.URL] = struct{}{}
+				files = append(files, uf)
+			}
 		}
 	}
-	if len(items) == 0 {
+
+	for _, it := range items {
+		if _, ok := seen[it.ServePath]; ok {
+			continue
+		}
+		var meta map[string]string
+		_ = json.Unmarshal([]byte(it.MetadataJSON), &meta)
+		files = append(files, projectIndexFile{
+			Filename:       it.Filename,
+			URL:            it.ServePath,
+			Hashes:         map[string]string{"sha256": it.BlobSHA256},
+			Size:           it.SizeBytes,
+			RequiresPython: meta["requires_python"],
+		})
+	}
+
+	if len(files) == 0 {
 		server.WriteMiss(w, EcosystemName, r.URL.Path)
 		return
 	}
 
 	if wantsPEP691(r) {
-		type fileEntry struct {
-			Filename       string            `json:"filename"`
-			URL            string            `json:"url"`
-			Hashes         map[string]string `json:"hashes"`
-			Size           int64             `json:"size"`
-			RequiresPython string            `json:"requires-python,omitempty"`
-		}
-		files := make([]fileEntry, 0, len(items))
-		for _, it := range items {
-			var meta map[string]string
-			_ = json.Unmarshal([]byte(it.MetadataJSON), &meta)
-			files = append(files, fileEntry{
-				Filename:       it.Filename,
-				URL:            it.ServePath,
-				Hashes:         map[string]string{"sha256": it.BlobSHA256},
-				Size:           it.SizeBytes,
-				RequiresPython: meta["requires_python"],
-			})
-		}
 		w.Header().Set("Content-Type", pep691MediaType)
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"meta":  map[string]string{"api-version": "1.1"},
@@ -172,21 +300,66 @@ func (a *Adapter) serveProjectIndex(w http.ResponseWriter, r *http.Request, st *
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	var b strings.Builder
 	b.WriteString("<!DOCTYPE html><html><body>\n")
-	for _, it := range items {
-		href := fmt.Sprintf("%s#sha256=%s", it.ServePath, it.BlobSHA256)
-		fmt.Fprintf(&b, "<a href=\"%s\">%s</a><br/>\n", html.EscapeString(href), html.EscapeString(it.Filename))
+	for _, f := range files {
+		href := f.URL
+		if sha := f.Hashes["sha256"]; sha != "" {
+			href = fmt.Sprintf("%s#sha256=%s", f.URL, sha)
+		}
+		if f.RequiresPython != "" {
+			fmt.Fprintf(&b, "<a href=\"%s\" data-requires-python=\"%s\">%s</a><br/>\n",
+				html.EscapeString(href), html.EscapeString(f.RequiresPython), html.EscapeString(f.Filename))
+		} else {
+			fmt.Fprintf(&b, "<a href=\"%s\">%s</a><br/>\n", html.EscapeString(href), html.EscapeString(f.Filename))
+		}
 	}
 	b.WriteString("</body></html>\n")
 	_, _ = io.WriteString(w, b.String())
 }
 
-func (a *Adapter) serveFile(w http.ResponseWriter, r *http.Request, st *store.Store, _ bool) {
-	art, err := st.FindByServePath(r.URL.Path)
-	if err != nil {
+func (a *Adapter) serveFile(w http.ResponseWriter, r *http.Request, st *store.Store, online bool) {
+	if art, err := st.FindByServePath(r.URL.Path); err == nil {
+		server.ServeArtifactBlob(w, r, st, art)
+		return
+	}
+	if !online {
 		server.WriteMiss(w, EcosystemName, r.URL.Path)
 		return
 	}
-	server.ServeArtifactBlob(w, r, st, art)
+
+	// Pull-through cache miss: lock per serve path to deduplicate concurrent downloads.
+	pl := a.lockPath(r.URL.Path)
+	pl.Lock()
+	defer pl.Unlock()
+
+	if art, err := st.FindByServePath(r.URL.Path); err == nil {
+		server.ServeArtifactBlob(w, r, st, art)
+		return
+	}
+
+	up, ok := a.getUpstreamFile(r.URL.Path)
+	if !ok {
+		trimmed := strings.TrimPrefix(r.URL.Path, "/pypi/files/")
+		pkgRaw, _, hasSlash := strings.Cut(trimmed, "/")
+		if hasSlash && pkgRaw != "" {
+			_, _ = a.fetchUpstreamProject(r.Context(), NormalizeName(pkgRaw))
+			up, ok = a.getUpstreamFile(r.URL.Path)
+		}
+	}
+	if !ok {
+		server.WriteMiss(w, EcosystemName, r.URL.Path)
+		return
+	}
+
+	art, err := downloadPyPIFile(
+		r.Context(), st, a.httpClient(),
+		up.Pkg, up.Version, up.Filename, up.URL, up.SHA256, up.RequiresPython,
+		false, nil,
+	)
+	if err != nil {
+		http.Error(w, "pull-through pypi download failed: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	server.ServePulledArtifactBlob(w, r, st, art)
 }
 
 func wantsPEP691(r *http.Request) bool {

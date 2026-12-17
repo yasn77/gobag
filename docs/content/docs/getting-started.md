@@ -19,9 +19,11 @@ Unlike a forward MITM proxy, `gobag` exposes native, path-scoped registry endpoi
 
 ## End-to-End Consultancy Workflow
 
-1. **Online Preparation**: Declare project lockfiles, packages, GitHub Releases, and target platforms (`linux/amd64`, `darwin/arm64`, `windows/amd64`) in `gobag.yaml`, then run `gobag sync` and `gobag verify`.
+1. **Online Preparation (Two Ways)**:
+   - **Live Pull-Through Capture (`--no-offline`)**: Start `gobag` with `--no-offline` (`gobag serve --no-offline` or `gobag run --no-offline -- uv sync --no-cache`) and run your regular tools (`uv`, `pip`, `npm`, `terraform`, `git`, `docker`). `gobag` checks the local bag first, serves cache hits immediately, and fetches misses from upstream—storing every downloaded artefact in the bag automatically.
+   - **Declarative Manifest (`gobag sync`)**: Declare project lockfiles, packages, GitHub Releases, and target platforms (`linux/amd64`, `darwin/arm64`, `windows/amd64`) in `gobag.yaml`, then run `gobag sync` and `gobag verify` for reproducible multi-architecture bundles.
 2. **Portable Packing**: Package the verified bag into a single compressed `.gobag.tar.zst` archive—or directly into a self-contained runnable OCI image (`gobag pack --pack-format oci`) with no Docker daemon required.
-3. **Onsite Air-Gapped Replay**: Run `gobag run --bag ./client-a.gobag.tar.zst` to extract the archive transparently into a temporary directory, launch a pre-configured `[gobag]` subshell, and execute `uv`, `npm`, `terraform`, `helm`, and `git` completely offline.
+3. **Onsite Air-Gapped Replay (`--offline` by Default)**: Both `gobag serve` and `gobag run` default to strict `--offline` mode—making zero upstream requests. Run `gobag run --bag ./client-a.gobag.tar.zst` to extract the archive transparently into a temporary directory, launch a pre-configured `[gobag]` subshell, and execute `uv`, `npm`, `terraform`, `helm`, and `git` completely offline.
 
 ![Online Sync, Packing, and Air-Gapped Replay](../../images/gobag-workflow.svg)
 
@@ -45,8 +47,29 @@ mise run build
 
 ## Five-Minute Quickstart
 
+### Option A: Populate Live with Regular Tools (`--no-offline`)
+
+`gobag serve` and `gobag run` default to `--offline`. Pass `--no-offline` whilst online to enable pull-through caching so any package your tools request is downloaded from upstream and saved into the bag:
+
 ```bash
-# 1. Synchronize a declarative manifest while online
+# Option A1: One-shot command (wires uv/pip/npm/etc. automatically and captures into ./client-a)
+gobag run --no-offline --bag ./client-a -- uv sync --no-cache
+gobag run --no-offline --bag ./client-a -- npm ci --cache "$(mktemp -d)"
+
+# Option A2: Persistent local pull-through mirror
+gobag serve --no-offline --bag ./client-a --listen 127.0.0.1:8080
+# In another terminal:
+eval "$(gobag env --bag ./client-a --addr http://127.0.0.1:8080)"
+uv sync --no-cache
+```
+
+> [!TIP]
+> Pass `--no-cache` to `uv` / `pip` (or a temporary `--cache` directory to `npm`) when capturing with `--no-offline` so your tool fetches through `gobag` instead of reusing its own machine-local cache.
+
+### Option B: Populate Declaratively with `gobag.yaml`
+
+```bash
+# 1. Synchronize a declarative manifest (ideal for multi-arch bundles) whilst online
 gobag sync -f gobag.yaml --bag ./client-a
 
 # 2. Verify SHA-256 integrity and inspect storage usage
@@ -56,6 +79,6 @@ gobag size --bag ./client-a
 # 3. Pack into a single portable archive
 gobag pack --bag ./client-a -o client-a.gobag.tar.zst
 
-# 4. Onsite: drop into a pre-wired subshell directly against the archive
+# 4. Onsite (--offline is the default): drop into a pre-wired subshell directly against the archive
 gobag run --bag ./client-a.gobag.tar.zst
 ```

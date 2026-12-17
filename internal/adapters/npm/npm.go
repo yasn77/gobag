@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"strings"
+	"sync"
 
 	"github.com/yasn77/gobag/internal/manifest"
 	"github.com/yasn77/gobag/internal/server"
@@ -25,14 +26,66 @@ const (
 type Adapter struct {
 	Upstream string
 	Client   *http.Client
+
+	mu           sync.RWMutex
+	upstreamMeta map[string]npmVersionMeta // servePath -> upstream version metadata
+	pullMu       sync.Mutex
+	pullLocks    map[string]*sync.Mutex
 }
 
 // NewAdapter constructs the npm HTTP adapter.
 func NewAdapter(upstream string) *Adapter {
 	if upstream == "" {
+		upstream = os.Getenv("GOBAG_NPM_UPSTREAM")
+	}
+	if upstream == "" {
 		upstream = DefaultUpstream
 	}
-	return &Adapter{Upstream: strings.TrimSuffix(upstream, "/")}
+	return &Adapter{
+		Upstream:     strings.TrimSuffix(upstream, "/"),
+		upstreamMeta: make(map[string]npmVersionMeta),
+		pullLocks:    make(map[string]*sync.Mutex),
+	}
+}
+
+func (a *Adapter) httpClient() *http.Client {
+	if a.Client != nil {
+		return a.Client
+	}
+	return http.DefaultClient
+}
+
+func (a *Adapter) rememberMeta(servePath string, vm npmVersionMeta) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.upstreamMeta == nil {
+		a.upstreamMeta = make(map[string]npmVersionMeta)
+	}
+	a.upstreamMeta[servePath] = vm
+}
+
+func (a *Adapter) getMeta(servePath string) (npmVersionMeta, bool) {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	if a.upstreamMeta == nil {
+		return npmVersionMeta{}, false
+	}
+	vm, ok := a.upstreamMeta[servePath]
+	return vm, ok
+}
+
+func (a *Adapter) lockPath(servePath string) *sync.Mutex {
+	a.pullMu.Lock()
+	defer a.pullMu.Unlock()
+	if a.pullLocks == nil {
+		a.pullLocks = make(map[string]*sync.Mutex)
+	}
+	m, ok := a.pullLocks[servePath]
+	if !ok {
+		m = &sync.Mutex{}
+		a.pullLocks[servePath] = m
+	}
+	return m
 }
 
 func (a *Adapter) Ecosystem() string { return EcosystemName }
@@ -66,12 +119,7 @@ func (a *Adapter) Handler(st *store.Store, online bool) http.Handler {
 			pkgPart, filePart, _ := strings.Cut(trimmed, "/-/")
 			pkgName, _ := url.PathUnescape(pkgPart)
 			servePath := fmt.Sprintf("/npm/%s/-/%s", pkgName, filePart)
-			art, err := st.FindByServePath(servePath)
-			if err != nil {
-				server.WriteMiss(w, EcosystemName, servePath)
-				return
-			}
-			server.ServeArtifactBlob(w, r, st, art)
+			a.serveTarball(w, r, st, pkgName, filePart, servePath, online)
 			return
 		}
 
@@ -85,33 +133,154 @@ func (a *Adapter) Handler(st *store.Store, online bool) http.Handler {
 	})
 }
 
-func (a *Adapter) servePackument(w http.ResponseWriter, r *http.Request, st *store.Store, pkgName string, online bool) {
-	items, err := st.List(store.ListFilter{Ecosystem: EcosystemName, Name: pkgName})
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
+func (a *Adapter) fetchUpstreamPackument(ctx context.Context, pkgName, baseURL string) (map[string]any, error) {
+	upstream := strings.TrimSuffix(a.Upstream, "/")
+	if upstream == "" {
+		upstream = DefaultUpstream
 	}
-	if len(items) == 0 && online {
-		pulled, pullErr := PullPackage(r.Context(), st, PullOptions{
-			Client:    a.Client,
-			Upstream:  a.Upstream,
-			Spec:      pkgName,
-			Platforms: []string{manifest.DefaultPlatform()},
-		})
-		if pullErr == nil && len(pulled) > 0 {
-			items, _ = st.List(store.ListFilter{Ecosystem: EcosystemName, Name: pkgName})
+	reqURL := fmt.Sprintf("%s/%s", upstream, escapePkgName(pkgName))
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "gobag")
+
+	resp, err := a.httpClient().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("upstream npm %s returned HTTP %d", reqURL, resp.StatusCode)
+	}
+
+	rawBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	var typed npmPackument
+	if err := json.Unmarshal(rawBody, &typed); err != nil {
+		return nil, err
+	}
+	var generic map[string]any
+	if err := json.Unmarshal(rawBody, &generic); err != nil {
+		return nil, err
+	}
+
+	versionsMap, _ := generic["versions"].(map[string]any)
+	for ver, vm := range typed.Versions {
+		if vm.Name == "" {
+			vm.Name = pkgName
+		}
+		if vm.Version == "" {
+			vm.Version = ver
+		}
+		if vm.Dist.Tarball == "" {
+			continue
+		}
+		filename := tarballFilename(vm.Dist.Tarball, vm.Name, vm.Version)
+		servePath := fmt.Sprintf("/npm/%s/-/%s", vm.Name, filename)
+		a.rememberMeta(servePath, vm)
+
+		if verObj, ok := versionsMap[ver].(map[string]any); ok {
+			if distObj, ok := verObj["dist"].(map[string]any); ok && baseURL != "" {
+				distObj["tarball"] = baseURL + servePath
+			}
 		}
 	}
-	if len(items) == 0 {
-		server.WriteMiss(w, EcosystemName, r.URL.Path)
+	return generic, nil
+}
+
+func (a *Adapter) serveTarball(w http.ResponseWriter, r *http.Request, st *store.Store, pkgName, filePart, servePath string, online bool) {
+	if art, err := st.FindByServePath(servePath); err == nil {
+		server.ServeArtifactBlob(w, r, st, art)
+		return
+	}
+	if !online {
+		server.WriteMiss(w, EcosystemName, servePath)
 		return
 	}
 
+	pl := a.lockPath(servePath)
+	pl.Lock()
+	defer pl.Unlock()
+
+	if art, err := st.FindByServePath(servePath); err == nil {
+		server.ServeArtifactBlob(w, r, st, art)
+		return
+	}
+
+	vm, ok := a.getMeta(servePath)
+	if !ok {
+		_, _ = a.fetchUpstreamPackument(r.Context(), pkgName, "")
+		vm, ok = a.getMeta(servePath)
+	}
+	if !ok {
+		upstream := strings.TrimSuffix(a.Upstream, "/")
+		if upstream == "" {
+			upstream = DefaultUpstream
+		}
+		vm = npmVersionMeta{
+			Name:    pkgName,
+			Version: inferVersionFromTarball(pkgName, filePart),
+		}
+		vm.Dist.Tarball = fmt.Sprintf("%s/%s/-/%s", upstream, escapePkgName(pkgName), filePart)
+	}
+
+	art, err := downloadTarball(r.Context(), st, a.httpClient(), vm, false, nil)
+	if err != nil {
+		http.Error(w, "pull-through npm download failed: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	server.ServePulledArtifactBlob(w, r, st, art)
+}
+
+func tarballFilename(tarballURL, pkgName, ver string) string {
+	filename := path.Base(tarballURL)
+	if idx := strings.Index(filename, "?"); idx >= 0 {
+		filename = filename[:idx]
+	}
+	if filename == "" || filename == "." {
+		filename = fmt.Sprintf("%s-%s.tgz", path.Base(pkgName), ver)
+	}
+	return filename
+}
+
+func inferVersionFromTarball(pkgName, filePart string) string {
+	base := strings.TrimSuffix(filePart, ".tgz")
+	shortPkg := path.Base(pkgName)
+	if after, ok := strings.CutPrefix(base, shortPkg+"-"); ok && after != "" {
+		return after
+	}
+	return "unknown"
+}
+
+func (a *Adapter) servePackument(w http.ResponseWriter, r *http.Request, st *store.Store, pkgName string, online bool) {
 	scheme := "http"
 	if r.TLS != nil {
 		scheme = "https"
 	}
 	baseURL := fmt.Sprintf("%s://%s", scheme, r.Host)
+
+	if online {
+		if packument, err := a.fetchUpstreamPackument(r.Context(), pkgName, baseURL); err == nil {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			_ = json.NewEncoder(w).Encode(packument)
+			return
+		}
+	}
+
+	items, err := st.List(store.ListFilter{Ecosystem: EcosystemName, Name: pkgName})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if len(items) == 0 {
+		server.WriteMiss(w, EcosystemName, r.URL.Path)
+		return
+	}
 
 	versions := make(map[string]any, len(items))
 	latestVer := ""

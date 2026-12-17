@@ -5,7 +5,7 @@ description: Covers the Bubble Tea terminal explorer with animated fade-in/fade-
 tags: [operations, tui, splash, oci, packaging, releases, semver, renovate, docs, hugo]
 verified:
   - by: openwiki/0.9.0
-    at: 2026-12-17T20:44:32.102Z
+    at: 2026-12-17T21:16:48.079Z
 sources:
   - id: openwiki-source-d558e38ccd1b08e055e4f3f5
     resource: repo://.github/workflows/docs.yml
@@ -15,6 +15,8 @@ sources:
     resource: repo://.goreleaser.yaml
   - id: openwiki-source-bb1ebe868e35e9e500714501
     resource: repo://Dockerfile
+  - id: openwiki-source-47186919a6dbac6effcc454a
+    resource: repo://docs/data/landing.yaml
   - id: openwiki-source-82279eb73cc26a72b85d8a1d
     resource: repo://docs/hugo.toml
   - id: openwiki-source-a356696952258f3d455cc36d
@@ -25,7 +27,7 @@ sources:
     resource: repo://internal/tui/tui.go
   - id: openwiki-source-cc2828785988d51226a4241e
     resource: repo://renovate.json
-generated: { by: "antigravity", at: "2026-12-17T20:44:32.102Z" }
+generated: { by: "antigravity", at: "2026-12-17T21:16:48.079Z" }
 ---
 
 # Interactive TUI, Runnable OCI Packing, Releases, and Documentation
@@ -48,10 +50,10 @@ generated: { by: "antigravity", at: "2026-12-17T20:44:32.102Z" }
 
 ## Multi-Arch `Dockerfile`, Hardened Releases & Renovate
 
-- **`Dockerfile`**: Multi-stage build compiling a static `CGO_ENABLED=0` binary (`golang:1.26`) into `gcr.io/distroless/static-debian12:nonroot`, exposing `:8080` with `ENTRYPOINT ["/gobag"]` and `CMD ["serve", "--bag", "/bag", "--listen", ":8080"]`.
-- **Hardened Automated SemVer Pipeline (`.github/workflows/release.yml`, `release-please-config.json`, `.goreleaser.yaml`)**: Top-level `permissions: {}` with per-job minimal grants, explicit `timeout-minutes`, and `persist-credentials: false` on checkout. Conventional Commits pushed to `main` drive Release Please (`ubicloud-standard-2`) to auto-increment SemVer versions and maintain `CHANGELOG.md`; when a release is tagged, `publish` (`ubicloud-standard-4`) invokes `mise run release` (GoReleaser building all 6 Linux/macOS/Windows `amd64`/`arm64` archives + `checksums.txt`) and publishes multi-arch `linux/amd64,linux/arm64` OCI images to GHCR.
+- **`Dockerfile`**: Multi-stage build compiling a static `CGO_ENABLED=0` binary (`golang:1.27`) into `gcr.io/distroless/static-debian12:nonroot`, exposing `:8080` with `ENTRYPOINT ["/gobag"]` and `CMD ["serve", "--bag", "/bag", "--listen", ":8080"]`.
+- **Hardened Automated SemVer Pipeline (`.github/workflows/release.yml`, `release-please-config.json`, `.goreleaser.yaml`)**: Top-level `permissions: {}` with per-job minimal grants, SHA-pinned GitHub Actions, explicit `timeout-minutes`, and `persist-credentials: false` on checkout. Conventional Commits pushed to `master` drive Release Please (`ubicloud-standard-2`) to auto-increment SemVer versions and maintain `CHANGELOG.md`; when a release is tagged, `publish` (`ubicloud-standard-4`) invokes `mise run release` (GoReleaser building all 6 Linux/macOS/Windows `amd64`/`arm64` archives + `checksums.txt`) and publishes multi-arch `linux/amd64,linux/arm64` OCI images to GHCR.
 - **Automated Dependency Updates (`renovate.json`)**: Configures Mend Renovate with semantic commits, pinned GitHub Action digests (`helpers:pinGitHubActionDigests`), `gomodTidy`, `mise` toolchain tracking, and grouped minor/patch PRs for Go modules, GitHub Actions, `mise` tools, and Hugo modules.
 
 ## GitHub Pages User Documentation (`docs/`)
 
-Built with **Hugo Extended** (`hugo-extended` in `mise.toml`) and the **Lotus Docs** Hugo module (`github.com/colinwilson/lotusdocs` + `hugo-mod-bootstrap-scss/v5`), written in British English (Oxford spelling), featuring the redesigned Tactical Go-Bag Gopher logo & favicons (`docs/static/images/gobag-logo.png`), custom editorial SVG diagrams (`gobag-architecture.svg`, `gobag-workflow.svg`), and the AI Agent Setup Prompt page (`docs/content/docs/ai-agent-setup.md`). Deployed via `.github/workflows/docs.yml` (least-privilege per-job permissions) using `mise run docs:build` on Ubicloud runners.
+Built with **Hugo Extended** (`hugo-extended` in `mise.toml`) and the **Lotus Docs** Hugo module (`github.com/colinwilson/lotusdocs` + `hugo-mod-bootstrap-scss/v5`), written in British English (Oxford spelling). The branded landing page is driven by `docs/data/landing.yaml` (disabling the theme's `imageCompare` demo) with hero and navbar assets under `docs/assets/images/` (`gobag-logo.png`, `logos/logo.svg`, `logos/mark.svg`), custom editorial SVG diagrams (`gobag-architecture.svg`, `gobag-workflow.svg`), and the AI Agent Setup Prompt page (`docs/content/docs/ai-agent-setup.md`). Deployed via `.github/workflows/docs.yml` (SHA-pinned actions, least-privilege per-job permissions) using `mise run docs:build` on Ubicloud runners.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5a5fdb2b84e58aa53d96d2591943e6f9d0791b70c11240e4e5ea410b50601137",
+  "pageVersion": "sha256:df2e2767dba5089c37acc540ac304d08676926cf2562d4687c425de470d31362",
   "claims": [
     {
       "id": "claim_551a357f9c0b4543838dbe64344608be",
@@ -28,21 +28,21 @@
     },
     {
       "id": "claim_17a3458928e7461cb196ef91f8a16761",
-      "statement": "The multi-stage Dockerfile builds a static CGO_ENABLED=0 binary into gcr.io/distroless/static-debian12:nonroot exposing port 8080 and defaulting to offline serve against /bag.",
+      "statement": "The multi-stage Dockerfile builds a static CGO_ENABLED=0 binary using golang:1.27 into gcr.io/distroless/static-debian12:nonroot exposing port 8080 and defaulting to offline serve against /bag.",
       "evidence": [
         {
-          "resource": "repo://Dockerfile#L1-L27",
-          "version": "repo-lines-v1:sha256:bb9aec842464a62d8e7e9c5f5672b124eda57017dc8c1ac55e668eaa4f7bccc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjQ4YmQ3NThhMDRiMjU4MGM2MDIxYTg2ZGZiY2UyMTFmMDE1YTFkZDVjYzRmMzljMTNiNmVjZmUxNTcyOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYTc5ZTVkMDZjZjY1NTc5YzkwZDk4NTkyMDhhM2E0NTljYmY0MDI0NDY0ZjIxNjZkMTc2NTc4MjJjOTFjY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3Mzg0MTcxNTFhYzRlMGRjMTg2NDJiMWZmNmQ4ZDNiMmVhMmNhNDk4OTZiYmNhOTA1NGZjN2QzYjgyNjkwNjgifQ"
+          "resource": "repo://Dockerfile#L1-L28",
+          "version": "repo-lines-v1:sha256:40c41aaaf5eead758a30243809982f121f43360b0d36a111a34dd6a4932b2a27:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjQ4YmQ3NThhMDRiMjU4MGM2MDIxYTg2ZGZiY2UyMTFmMDE1YTFkZDVjYzRmMzljMTNiNmVjZmUxNTcyOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3Mzg0MTcxNTFhYzRlMGRjMTg2NDJiMWZmNmQ4ZDNiMmVhMmNhNDk4OTZiYmNhOTA1NGZjN2QzYjgyNjkwNjgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
       "id": "claim_6fc2c637bc124ee884aacc41922bebe1",
-      "statement": "Automated SemVer releases use hardened least-privilege GitHub Actions workflows (permissions: {}, job timeouts, persist-credentials: false) running Release Please on main and GoReleaser via mise run release plus multi-arch GHCR OCI publishing on Ubicloud runners.",
+      "statement": "Automated SemVer releases use hardened least-privilege GitHub Actions workflows (permissions: {}, SHA-pinned actions, job timeouts, persist-credentials: false) running Release Please on master and GoReleaser via mise run release plus multi-arch GHCR OCI publishing on Ubicloud runners.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/release.yml#L1-L78",
-          "version": "repo-lines-v1:sha256:06fb0cc83f135dc5973380401356e4dd89545923d958d527a65f777f8370afd8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVmOTAzMGQwYzcwMjkwMTBjNDYzNTY4OWY1ODMyOGQxMDllNmE4NWVkMWE5MjQ1YjIwZjM5NTViN2RiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZmYwZDIxYjYzOGE5NTk3NDc4ZTYxNjQ2YTViYTJiZTg3ODAxMWEwMDIyOTA2Zjk0NGYwZjk4MmY2Y2ZlZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwMzhjNDkxZGI2YmU0OGRmYjEyMmRkODc5YTVmZWZlNjQxMWUzMDkzMzBlZDY3NGE4ODlmYTY3NTBiZGMzNzgifQ"
+          "resource": "repo://.github/workflows/release.yml#L1-L80",
+          "version": "repo-lines-v1:sha256:23af7d7ebcb5426f0753f3a310a22da2baabc5d78c1e88f00c33bc78d4369d80:eyJzZWxlY3RlZExpbmVDb3VudCI6ODAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVmOTAzMGQwYzcwMjkwMTBjNDYzNTY4OWY1ODMyOGQxMDllNmE4NWVkMWE5MjQ1YjIwZjM5NTViN2RiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjNTllZjY0MTgyNTJjYTNkYjUyYjczYmU5MDExN2UyZDg4NTcyNjMzYjM1ZTY5NTZlMjFlZTk5Zjg3NjZmZTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://.goreleaser.yaml#L1-L45",
@@ -52,11 +52,15 @@
     },
     {
       "id": "claim_9d42ee7b05514190b94b363261abf077",
-      "statement": "User documentation is built with Hugo Extended and the Lotus Docs Hugo module via mise run docs:build and deployed to GitHub Pages from a least-privilege .github/workflows/docs.yml workflow.",
+      "statement": "User documentation is built with Hugo Extended and the Lotus Docs Hugo module (with a custom gobag landing page in docs/data/landing.yaml) via mise run docs:build and deployed to GitHub Pages from a hardened SHA-pinned .github/workflows/docs.yml workflow.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/docs.yml#L1-L55",
-          "version": "repo-lines-v1:sha256:95d651a1b778edeb35104dd5f43527ac6cbe43a858df7c45dc08e3063bb7c256:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjMxMmY5ZDBkN2I4NzhlODNlYzIyOWZmNjdkNDIzNDhkMjU1NjBlZjY2MTk0OGIwNGQ2NjQwY2EwMzBhMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZjRiM2Y3MGU3MzE4ODM2NjE0ODQ4NmE2NmVjM2QxZDJlODQ2ZjMxYWI3ZmM1NDc2MGEyYmVkNzMxMjQxZGQifQ"
+          "resource": "repo://.github/workflows/docs.yml#L1-L58",
+          "version": "repo-lines-v1:sha256:19b8dc07d9647d1e76861eaed97e7080cf2b197d9b9344759c207bc075bcb650:eyJzZWxlY3RlZExpbmVDb3VudCI6NTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjMxMmY5ZDBkN2I4NzhlODNlYzIyOWZmNjdkNDIzNDhkMjU1NjBlZjY2MTk0OGIwNGQ2NjQwY2EwMzBhMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZTUzN2QxZjdmNGUyNDBkNDUwM2QyODk5N2M4YzgyMjUyMjY1ZWExZTc0M2E3MzgyMTU2OWM2OGY0YjUwMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://docs/data/landing.yaml#L1-L90",
+          "version": "repo-lines-v1:sha256:be244b7fe1fc8999bb719ea6f16a9eb925b166e283536e134933165de2fd9a8c:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2NjAxNzFlZjNhOTZlOGFhOTQ1Y2Y2ODFkNDkwMmU4ZjQ0MTIxYzk2NzVkZmJiNmZiOWNhYWMwYjcxYWJkMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkNzIyZGE2YjM2Y2RiNDc0Mzg1YzEwMzBjZjhjM2ViOGUxZDU4OWE5ZDZiZTY3NzNjZGQ0NmJmNzcwNWZjNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://docs/hugo.toml#L1-L25",
@@ -77,6 +81,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-17T20:44:32.102Z"
+    "at": "2026-12-17T21:16:48.079Z"
   }
 }

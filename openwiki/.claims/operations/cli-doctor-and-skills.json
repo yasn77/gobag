@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:297e8b4a13a62796b6860649395eb30fb5012d885aa96d3e5ee08cec27af2ef5",
+  "pageVersion": "sha256:bdd0ea9e679de427909ed73bda08c28bf894977964b2d46a0ef95d4aa2f82de5",
   "claims": [
     {
       "id": "claim_0c59b99e78f747bb86827d6c6c78b973",
@@ -62,17 +62,35 @@
     },
     {
       "id": "claim_4b50ad38719447499f48cf576ebc3c99",
-      "statement": "gobag run starts an ephemeral local registry against a directory or transparently extracted archive, exports local Terraform providers to a temporary filesystem_mirror, runs either a command or an interactive subshell, and cleans up all temporary resources on exit.",
+      "statement": "gobag run defaults to strict --offline mode against a directory or transparently extracted archive, supports --no-offline pull-through capture against a bag directory, starts an ephemeral local registry, exports local Terraform providers to a temporary filesystem_mirror, runs either a command or an interactive subshell, and cleans up all temporary resources on exit.",
       "evidence": [
         {
-          "resource": "repo://internal/cli/helper_cmds.go#L102-L170",
-          "version": "repo-lines-v1:sha256:6089d7c91f55fa8e70d3eecdd9dc7c8eb8acda3e25e279a306a589ad6574f0fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNWJmYTBmZjMyZTQ5NDA3MDZlMGQ2ZjcwNzExMjYyYjdhYzkzNjI0OTM3YTdjMDE1YzVhYWUxMmYwZWExMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MTQ0NDU3Y2ZjMDdiMTRlZGRjMjA3ZWQzN2E5OGQyNTgyMWMyMjNlMmJlMGVhOWNkZTAwZDU3MDFlNTIxZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0ZWEyOTU0NDZiNmZhYjVlNDM0M2RkYTI1NGI2MmQ0ZDVjNzk5NmMwNmRmNjJjMzg5OTU1MWUwM2MwMDRlZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxOWJhOTE4MGIzMzY1YWU3ZGVhYWVhYzNkOTNlOTI0Mjk4ZjIzYTIyNWM2ODU5YzFjNDViMjdjOTM2MzQzZTAifQ"
+          "resource": "repo://internal/cli/helper_cmds.go#L105-L190",
+          "version": "repo-lines-v1:sha256:20bd31a6277d3d68b4bb79de089eb4565c7266b2f9ab0a5f4e7c1e1a28d9444e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExOTRmNzM2NDBlZDM4ZjYwMzMyMTk3YzYxMjY1YmE4OWI4N2QzMjAzOGYzYTU0MTUwYjJkNTE4MTMzMTAxNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NmI3ZTQ3NTkxODg0ZmVhMDllNzQxYmEzMzdiMzEzOTBkMDc2NTVlYmM1YWQxZmZhMDM1NzgwN2Y1N2JmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhYTE4YmNiNDE3ZTJkZTVmMTFmOTEzNGY5NGNiZjExZmQyNzI2MDYzOWQ0ZTg4NTZiZDc1NTY1OTg4NTZjYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4NTZjZGNhZjA2ZjIxZDIxODI2ZTBlOGJlZWFiNGRlOTQ0ZTQ5ZWNjN2RiMGIyMzdlY2Y2ZGFlNGQzNGYzYjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_cce389c37e1342f4b3383aad1c9cba76",
+      "statement": "resolveOnlineMode enforces --offline as the default across gobag serve and gobag run, enables live pull-through caching when --no-offline, --offline=false, or --online is set, and rejects mutually exclusive --offline and --no-offline/--online flag combinations.",
+      "evidence": [
+        {
+          "resource": "repo://internal/cli/helper_cmds.go#L105-L190",
+          "version": "repo-lines-v1:sha256:20bd31a6277d3d68b4bb79de089eb4565c7266b2f9ab0a5f4e7c1e1a28d9444e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExOTRmNzM2NDBlZDM4ZjYwMzMyMTk3YzYxMjY1YmE4OWI4N2QzMjAzOGYzYTU0MTUwYjJkNTE4MTMzMTAxNzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NmI3ZTQ3NTkxODg0ZmVhMDllNzQxYmEzMzdiMzEzOTBkMDc2NTVlYmM1YWQxZmZhMDM1NzgwN2Y1N2JmMmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJhYTE4YmNiNDE3ZTJkZTVmMTFmOTEzNGY5NGNiZjExZmQyNzI2MDYzOWQ0ZTg4NTZiZDc1NTY1OTg4NTZjYWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4NTZjZGNhZjA2ZjIxZDIxODI2ZTBlOGJlZWFiNGRlOTQ0ZTQ5ZWNjN2RiMGIyMzdlY2Y2ZGFlNGQzNGYzYjAifQ"
+        },
+        {
+          "resource": "repo://internal/cli/ops_cmds.go#L29-L95",
+          "version": "repo-lines-v1:sha256:e5e0c50a65f8bd63bf379794e90d30eb474a305524d10b417f7ef56563139928:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxNzkzZTk4NDM0M2EzMzU4ZjVkNGNhNDFhMTdlZjRiOTQ2NGQxZDQzMzdiMzg1NTcxNmU5OTZiNmEzMDgyYWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEzZWQ2NDJjNDRmMjk2MTdhZTk3MmI1NWUxNTRlODU4NjE4YjhlY2Y2MGU3YjNjYTgyZGQ0MTAxZWJiZWY1YjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMDI0YzJhOTBmYWNjMWU3MTIzOTIzOWU2MmU2NjJhNDgzMjQ1ZGEzZjU1YzZmMmY5MDQ0N2E0NDU2ZTc4ZDgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg2ZDFkYTE5N2UxYzg4YTI4ZDdkODI1Y2FhM2ZlOTdiNmZjNjhlOTA5Yzg0NjNkYzFiZDJjN2U4OTM4YzEzYzIifQ"
+        },
+        {
+          "resource": "repo://internal/cli/root.go#L176-L191",
+          "version": "repo-lines-v1:sha256:2856a3474e003e690e33a612aed9a3c0d9abdb5c674f869cf75ace942e9dc0c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NGM2ZmZiNzliY2I1YjkxMTk4YjQwMWQ0N2M1YzFkNTJkNThlNjY5ZTMxMzI0MTdiZTZmYTBjZmEwNDc5NGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlYjg5MDk4ZjA2ZGI5MjY1ZjRlOTljZjBmYTA4ODcxZTY5MmFlYjc2Zjg0MWQ3NzZlYmEzYmI1ZTExNmUxOTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-17T20:24:27.007Z"
+    "at": "2026-12-17T21:16:48.079Z"
   }
 }

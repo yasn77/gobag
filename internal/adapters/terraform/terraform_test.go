@@ -226,3 +226,112 @@ provider "registry.terraform.io/hashicorp/null" {
 		t.Fatalf("PullProvider wrap failed: wrapped=%d err=%v", wrapped, err)
 	}
 }
+
+func TestTerraformLivePullThroughAndOfflineReplay(t *testing.T) {
+	linuxZip := "tf-pull-through-linux-zip"
+	h := sha256.Sum256([]byte(linuxZip))
+	linuxSHA := hex.EncodeToString(h[:])
+
+	var dlCount int
+	var reg *httptest.Server
+	reg = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/providers/hashicorp/null/versions":
+			_, _ = io.WriteString(w, `{"versions":[{"version":"3.2.2","platforms":[{"os":"linux","arch":"amd64"}]}]}`)
+		case "/v1/providers/hashicorp/null/3.2.2/download/linux/amd64":
+			_ = json.NewEncoder(w).Encode(tfProviderDownloadResp{
+				Filename:    "terraform-provider-null_3.2.2_linux_amd64.zip",
+				DownloadURL: reg.URL + "/dl/null.zip",
+				Shasum:      linuxSHA,
+			})
+		case "/dl/null.zip":
+			dlCount++
+			_, _ = io.WriteString(w, linuxZip)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer reg.Close()
+
+	st, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = st.Close() }()
+
+	ad := NewAdapter()
+	ad.Client = reg.Client()
+	ad.RegistryURL = reg.URL
+	tsOn := httptest.NewServer(server.New(st, server.Options{Online: true}, ad).Handler())
+	defer tsOn.Close()
+
+	// 1. index.json & 3.2.2.json served dynamically from upstream with 0 zip downloads yet
+	for _, p := range []string{
+		"/terraform/registry.terraform.io/hashicorp/null/index.json",
+		"/terraform/registry.terraform.io/hashicorp/null/3.2.2.json",
+	} {
+		resp, err := http.Get(tsOn.URL + p)
+		if err != nil || resp.StatusCode != http.StatusOK {
+			t.Fatalf("GET %s failed: %v %v", p, resp, err)
+		}
+		_ = resp.Body.Close()
+	}
+	if dlCount != 0 {
+		t.Fatalf("expected 0 downloads before zip fetch, got %d", dlCount)
+	}
+
+	// 2. First zip download pulls & caches in bag
+	zipPath := "/terraform/registry.terraform.io/hashicorp/null/terraform-provider-null_3.2.2_linux_amd64.zip"
+	r1, err := http.Get(tsOn.URL + zipPath)
+	if err != nil || r1.StatusCode != http.StatusOK || r1.Header.Get("X-Gobag-Cached") != "true" || dlCount != 1 {
+		t.Fatalf("first terraform zip pull-through failed: resp=%v err=%v dlCount=%d", r1, err, dlCount)
+	}
+	_ = r1.Body.Close()
+
+	// 3. Second request hits local cache
+	r2, err := http.Get(tsOn.URL + zipPath)
+	if err != nil || r2.StatusCode != http.StatusOK || r2.Header.Get("X-Gobag-Hit") != "true" || dlCount != 1 {
+		t.Fatalf("second terraform zip should hit cache: resp=%v err=%v dlCount=%d", r2, err, dlCount)
+	}
+	_ = r2.Body.Close()
+
+	// 4. Close upstream and replay strictly offline
+	reg.Close()
+	tsOff := httptest.NewServer(server.New(st, server.Options{Online: false}, NewAdapter()).Handler())
+	defer tsOff.Close()
+	for _, p := range []string{
+		"/terraform/registry.terraform.io/hashicorp/null/index.json",
+		"/terraform/registry.terraform.io/hashicorp/null/3.2.2.json",
+		zipPath,
+	} {
+		resp, err := http.Get(tsOff.URL + p)
+		if err != nil || resp.StatusCode != http.StatusOK {
+			t.Fatalf("offline GET %s failed: %v %v", p, resp, err)
+		}
+		_ = resp.Body.Close()
+	}
+
+	// Edge cases: bad zip filenames, online fallback to cache when upstream closed, failed upstream pull (502), resolveRegistryURL
+	for _, bad := range []string{"not-a-zip.txt", "other-provider_1.0_linux_amd64.zip", "terraform-provider-null_bad.zip"} {
+		if _, _, ok := parseProviderZipFilename(bad, "null"); ok {
+			t.Fatalf("expected parseProviderZipFilename(%q) to fail", bad)
+		}
+	}
+	if got := (&Adapter{}).resolveRegistryURL("registry.opentofu.org"); got != "https://registry.opentofu.org" {
+		t.Fatalf("resolveRegistryURL(custom) = %q", got)
+	}
+	if got := (&Adapter{}).resolveRegistryURL(""); got != DefaultRegistry {
+		t.Fatalf("resolveRegistryURL(default) = %q", got)
+	}
+	// Online adapter with closed upstream: invalid zip name -> 404, missing provider zip -> 502
+	badZip, _ := http.Get(tsOn.URL + "/terraform/registry.terraform.io/hashicorp/null/invalid.txt")
+	if badZip.StatusCode != http.StatusNotFound {
+		t.Fatalf("expected 404 for invalid zip name, got %d", badZip.StatusCode)
+	}
+	_ = badZip.Body.Close()
+	failZip, _ := http.Get(tsOn.URL + "/terraform/registry.terraform.io/hashicorp/null/terraform-provider-null_9.9.9_linux_amd64.zip")
+	if failZip.StatusCode != http.StatusBadGateway {
+		t.Fatalf("expected 502 for failed upstream pull, got %d", failZip.StatusCode)
+	}
+	_ = failZip.Body.Close()
+}

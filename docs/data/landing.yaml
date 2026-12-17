@@ -55,9 +55,9 @@ featureGrid:
       icon: devices
       description: Pull wheels, npm native bindings, Terraform providers, OCI images, and GitHub Releases for linux/amd64, darwin/arm64, and windows/amd64 from a single machine.
 
-    - title: Declarative gobag.yaml
+    - title: Declarative Sync & Live Pull-Through
       icon: description
-      description: Check a single manifest into Git to auto-discover uv.lock, package-lock.json, .terraform.lock.hcl, and Chart.lock alongside GitHub Releases and direct URLs.
+      description: Populate bags declaratively from gobag.yaml (auto-discovering uv.lock, package-lock.json, .terraform.lock.hcl, and Chart.lock) or live with gobag serve/run --no-offline as regular tools download packages.
 
     - title: Transparent Archive Execution
       icon: archive

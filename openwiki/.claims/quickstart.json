@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ed91704ce539087a19693cecb7dfb1e8cce7e60be5c26a84e2307d58b1f4d871",
+  "pageVersion": "sha256:f01743ce0fa0c5822d311456111dbde2b348e1aab2db4872dabd165edfd80fd3",
   "claims": [
     {
       "id": "claim_e1a3c33cda5449e6a7672e6c3362f2b4",
@@ -14,11 +14,11 @@
     },
     {
       "id": "claim_e55dfc2b9013499e956c206932712c82",
-      "statement": "GitHub Actions CI runs on ubicloud-standard-2 runners with top-level permissions: {}, persist-credentials: false, concurrency cancellation, and jdx/mise-action invoking mise run ci, build-all, and docs:build.",
+      "statement": "GitHub Actions CI runs on ubicloud-standard-2 runners with top-level permissions: {}, SHA-pinned actions, persist-credentials: false, concurrency cancellation, and jdx/mise-action invoking mise run ci, build-all, and docs:build.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/ci.yml#L1-L39",
-          "version": "repo-lines-v1:sha256:966beaa06932c8cbc95d6d1c0c164bd0a3b00efe3d1adb046085830a74cca83f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MDI5Yjc1MGRjMWFlYzhlYzA1ZTY2MmEwNzQ4ZjhlZjdlNjIzYTNiZWVjMDQwODBkMWMwNDNhMzMyYmEwNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNjA2YTExNWRlZjdjNDViN2Y2OGExOGQ4YjNmOTYzNzA3YmM1OGQ5YmI0ZTNlZWNlNGQwMzIwODc4MjNjYzEifQ"
+          "resource": "repo://.github/workflows/ci.yml#L1-L40",
+          "version": "repo-lines-v1:sha256:c8221ada9e32fbdef9b259b869bd152559188613d0a04ea57ee0bd6df8eee73d:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjNjA2YTExNWRlZjdjNDViN2Y2OGExOGQ4YjNmOTYzNzA3YmM1OGQ5YmI0ZTNlZWNlNGQwMzIwODc4MjNjYzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -35,6 +35,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-17T20:44:32.102Z"
+    "at": "2026-12-17T21:16:48.079Z"
   }
 }

@@ -375,3 +375,80 @@ func TestCLIEndToEndCRUDPackSkillsDoctorSync(t *testing.T) {
 		t.Fatalf("multi-ecosystem sync failed: %v", err)
 	}
 }
+
+func TestOfflineAndNoOfflineFlagsAndLiveCapture(t *testing.T) {
+	var upstreamHits int
+	var mockPyPI *httptest.Server
+	mockPyPI = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/simple/demo/":
+			w.Header().Set("Content-Type", "application/vnd.pypi.simple.v1+json")
+			_, _ = io.WriteString(w, `{"name":"demo","files":[{"filename":"demo-1.0.0-py3-none-any.whl","url":"`+mockPyPI.URL+`/dl/demo-1.0.0-py3-none-any.whl"}]}`)
+		case "/dl/demo-1.0.0-py3-none-any.whl":
+			upstreamHits++
+			_, _ = io.WriteString(w, "live-captured-wheel-bytes")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer mockPyPI.Close()
+
+	t.Setenv("GOBAG_PYPI_UPSTREAM", mockPyPI.URL+"/simple")
+
+	bagDir := filepath.Join(t.TempDir(), "live-bag")
+
+	// Conflicting flags must error cleanly on both serve and run
+	for _, args := range [][]string{
+		{"--bag", bagDir, "serve", "--offline", "--no-offline"},
+		{"--bag", bagDir, "serve", "--offline", "--online"},
+		{"--bag", bagDir, "run", "--offline", "--no-offline", "--", "true"},
+		{"--bag", bagDir, "run", "--offline", "--online", "--", "true"},
+	} {
+		if _, _, err := execCLI(t, args...); err == nil {
+			t.Fatalf("expected error for conflicting flags %v", args)
+		}
+	}
+
+	// serve --no-offline announces pull-through mode
+	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	defer cancel()
+	var sOut, sErr bytes.Buffer
+	sCmd := NewRootCmd(&sOut, &sErr)
+	sCmd.SetContext(ctx)
+	sCmd.SetArgs([]string{"--no-color", "--bag", bagDir, "serve", "--listen", "127.0.0.1:0", "--no-offline"})
+	if err := sCmd.Execute(); err != nil {
+		t.Fatalf("serve --no-offline failed: %v", err)
+	}
+	if !strings.Contains(sOut.String(), "pull-through cache (--no-offline)") {
+		t.Fatalf("expected pull-through banner, got %q", sOut.String())
+	}
+
+	// Default offline run against empty bag: wheel fetch returns 404 and upstreamHits stays 0!
+	offOut, _, err := execCLI(t, "--bag", bagDir, "run", "--", "/bin/sh", "-c",
+		`curl -s -o /dev/null -w '%{http_code}' "${GOBAG_ADDR}/pypi/files/demo/demo-1.0.0-py3-none-any.whl"`)
+	if err != nil || strings.TrimSpace(offOut) != "404" || upstreamHits != 0 {
+		t.Fatalf("expected default offline 404 with 0 upstream hits, got code=%q hits=%d err=%v", offOut, upstreamHits, err)
+	}
+
+	// Now run with --no-offline: simulates uv querying /pypi/simple/demo/ and downloading the wheel live into the bag!
+	capOut, _, err := execCLI(t, "--bag", bagDir, "run", "--no-offline", "--", "/bin/sh", "-c",
+		`curl -fsSL -H 'Accept: application/vnd.pypi.simple.v1+json' "${UV_DEFAULT_INDEX}demo/" > /dev/null && curl -fsSL "${GOBAG_ADDR}/pypi/files/demo/demo-1.0.0-py3-none-any.whl"`)
+	if err != nil || capOut != "live-captured-wheel-bytes" || upstreamHits != 1 {
+		t.Fatalf("live --no-offline capture failed: out=%q hits=%d err=%v", capOut, upstreamHits, err)
+	}
+
+	// Close upstream completely, then replay with default offline mode (--offline is the default!)
+	mockPyPI.Close()
+	repOut, _, err := execCLI(t, "--bag", bagDir, "run", "--offline", "--", "/bin/sh", "-c",
+		`curl -fsSL "${GOBAG_ADDR}/pypi/files/demo/demo-1.0.0-py3-none-any.whl"`)
+	if err != nil || repOut != "live-captured-wheel-bytes" {
+		t.Fatalf("offline replay after live capture failed: out=%q err=%v", repOut, err)
+	}
+
+	// Confirm --offline=false also enables online mode (checking /_gobag/health reports "online")
+	hlthOut, _, err := execCLI(t, "--bag", bagDir, "run", "--offline=false", "--", "/bin/sh", "-c",
+		`curl -fsSL "${GOBAG_ADDR}/_gobag/health"`)
+	if err != nil || !strings.Contains(hlthOut, `"mode":"online"`) {
+		t.Fatalf("expected --offline=false to report online mode, got %q err=%v", hlthOut, err)
+	}
+}

@@ -25,20 +25,41 @@ const EcosystemName = "git"
 // Adapter serves mirrored bare Git repositories over read-only Git Dumb HTTP under /git/.
 // Dumb HTTP works in pure Go with zero runtime dependency on the git binary inside scratch/distroless containers.
 type Adapter struct {
-	mu       sync.Mutex
-	cacheDir string
-	unpacked map[string]string // servePath -> extracted bare repo dir
+	UpstreamScheme string // defaults to "https" when pulling through on cache miss
+
+	mu        sync.Mutex
+	cacheDir  string
+	unpacked  map[string]string // servePath -> extracted bare repo dir
+	pullMu    sync.Mutex
+	pullLocks map[string]*sync.Mutex
 }
 
 // NewAdapter constructs the Git HTTP adapter.
 func NewAdapter() *Adapter {
-	return &Adapter{unpacked: make(map[string]string)}
+	return &Adapter{
+		unpacked:  make(map[string]string),
+		pullLocks: make(map[string]*sync.Mutex),
+	}
 }
 
 func (a *Adapter) Ecosystem() string { return EcosystemName }
 func (a *Adapter) Prefix() string    { return "/git/" }
 
-func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
+func (a *Adapter) lockRepo(servePath string) *sync.Mutex {
+	a.pullMu.Lock()
+	defer a.pullMu.Unlock()
+	if a.pullLocks == nil {
+		a.pullLocks = make(map[string]*sync.Mutex)
+	}
+	m, ok := a.pullLocks[servePath]
+	if !ok {
+		m = &sync.Mutex{}
+		a.pullLocks[servePath] = m
+	}
+	return m
+}
+
+func (a *Adapter) Handler(st *store.Store, online bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			http.Error(w, "read-only git mirror", http.StatusMethodNotAllowed)
@@ -55,9 +76,31 @@ func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
 		relFile := strings.TrimPrefix(r.URL.Path[idx+5:], "/")
 
 		art, err := st.FindByServePath(repoServePath)
+		cachedNow := false
 		if err != nil {
-			server.WriteMiss(w, EcosystemName, r.URL.Path)
-			return
+			if !online {
+				server.WriteMiss(w, EcosystemName, r.URL.Path)
+				return
+			}
+			pl := a.lockRepo(repoServePath)
+			pl.Lock()
+			art, err = st.FindByServePath(repoServePath)
+			if err != nil {
+				scheme := a.UpstreamScheme
+				if scheme == "" {
+					scheme = "https"
+				}
+				upstreamURL := fmt.Sprintf("%s://%s", scheme, strings.TrimPrefix(repoServePath, "/git/"))
+				art, err = PullRepo(r.Context(), st, PullOptions{URL: upstreamURL})
+				if err == nil {
+					cachedNow = true
+				}
+			}
+			pl.Unlock()
+			if err != nil {
+				http.Error(w, "pull-through git clone failed: "+err.Error(), http.StatusBadGateway)
+				return
+			}
 		}
 		bareDir, err := a.ensureExtracted(st, art)
 		if err != nil {
@@ -75,6 +118,12 @@ func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
 		if err != nil || info.IsDir() {
 			server.WriteMiss(w, EcosystemName, r.URL.Path)
 			return
+		}
+		if cachedNow {
+			w.Header().Set("X-Gobag-Hit", "false")
+			w.Header().Set("X-Gobag-Cached", "true")
+		} else {
+			w.Header().Set("X-Gobag-Hit", "true")
 		}
 		http.ServeFile(w, r, fullPath)
 	})

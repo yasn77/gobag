@@ -114,4 +114,41 @@ func TestPullAndServeGitRepo(t *testing.T) {
 		}
 		_ = r.Body.Close()
 	}
+
+	// Live pull-through git clone (Online: true) then strictly offline replay (Online: false)
+	bareSrc := filepath.Join(t.TempDir(), "demo.git")
+	runGit(t.TempDir(), "clone", "--bare", srcRepo, bareSrc)
+
+	stPT, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = stPT.Close() }()
+
+	ptAd := NewAdapter()
+	ptAd.UpstreamScheme = "file"
+	tsPT := httptest.NewServer(server.New(stPT, server.Options{Online: true}, ptAd).Handler())
+	defer tsPT.Close()
+
+	ptResp, err := http.Get(tsPT.URL + "/git/localhost" + bareSrc + "/HEAD")
+	if err != nil || ptResp.StatusCode != http.StatusOK || ptResp.Header.Get("X-Gobag-Cached") != "true" {
+		t.Fatalf("git live pull-through failed: resp=%v err=%v", ptResp, err)
+	}
+	_ = ptResp.Body.Close()
+
+	// Replay offline!
+	tsOff := httptest.NewServer(server.New(stPT, server.Options{Online: false}, NewAdapter()).Handler())
+	defer tsOff.Close()
+	offResp, err := http.Get(tsOff.URL + "/git/localhost" + bareSrc + "/info/refs")
+	if err != nil || offResp.StatusCode != http.StatusOK || offResp.Header.Get("X-Gobag-Hit") != "true" {
+		t.Fatalf("git offline replay failed: resp=%v err=%v", offResp, err)
+	}
+	_ = offResp.Body.Close()
+
+	// Online pull-through failure for nonexistent repo returns 502
+	badGit, err := http.Get(tsPT.URL + "/git/localhost/no/such/repo.git/HEAD")
+	if err != nil || badGit.StatusCode != http.StatusBadGateway {
+		t.Fatalf("expected 502 for failed git pull-through, got %v %v", badGit, err)
+	}
+	_ = badGit.Body.Close()
 }

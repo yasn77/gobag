@@ -104,13 +104,17 @@ func (a *App) newSetupCmd() *cobra.Command {
 
 func (a *App) newRunCmd() *cobra.Command {
 	var addr, shell string
-	var online bool
+	var offline, noOffline, onlineFlag bool
 	cmd := &cobra.Command{
 		Use:     "run [-- <command> [args...]]",
 		Aliases: []string{"shell"},
 		Short:   "Run a command or interactive subshell with gobag wired automatically (supports bag directories and packed archives)",
-		Long:    "Starts an ephemeral local gobag registry (automatically extracting packed archives to a temporary directory and cleaning up on exit), configures tool environment variables, and executes the specified command—or launches an interactive subshell when no command is given.",
+		Long:    "Starts an ephemeral local gobag registry (automatically extracting packed archives to a temporary directory and cleaning up on exit), configures tool environment variables, and executes the specified command—or launches an interactive subshell when no command is given. Runs strictly offline (--offline) by default; pass --no-offline against a bag directory to capture packages live as tools download them.",
 		RunE: func(cmd *cobra.Command, args []string) error {
+			online, err := resolveOnlineMode(cmd, offline, noOffline, onlineFlag)
+			if err != nil {
+				return err
+			}
 			opened, err := a.openBag(!online)
 			if err != nil {
 				return err
@@ -158,7 +162,11 @@ func (a *App) newRunCmd() *cobra.Command {
 
 			th := a.theme()
 			if len(args) == 0 {
-				th.Header("gobag subshell", fmt.Sprintf("registry: %s · type 'exit' to leave", serverAddr))
+				mode := "offline (strict air-gap)"
+				if online {
+					mode = "pull-through cache (--no-offline)"
+				}
+				th.Header("gobag subshell", fmt.Sprintf("registry: %s · %s · type 'exit' to leave", serverAddr, mode))
 			}
 
 			return helper.RunCommandOrSubshell(cmd.Context(), helper.RunOptions{
@@ -172,7 +180,9 @@ func (a *App) newRunCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&addr, "addr", "", "Attach to an already running gobag server instead of starting an ephemeral one")
-	cmd.Flags().BoolVar(&online, "online", false, "Enable pull-through fetching when starting an ephemeral server")
+	cmd.Flags().BoolVar(&offline, "offline", true, "Serve strictly from the local bag without contacting upstream registries (default)")
+	cmd.Flags().BoolVar(&noOffline, "no-offline", false, "Disable offline mode and pull-through cache misses from upstream into the bag")
+	cmd.Flags().BoolVar(&onlineFlag, "online", false, "Alias for --no-offline (enable live pull-through caching)")
 	cmd.Flags().StringVar(&shell, "shell", "", "Override interactive subshell binary")
 	return cmd
 }

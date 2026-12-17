@@ -7,10 +7,38 @@ icon: "terminal"
 
 Every `gobag` command provides rich visual feedback (styled panels, rounded tables, storage bar charts, and gradient progress bars) whilst degrading cleanly when piped or when `--no-color`, `NO_COLOR`, or `--format json|yaml` is used.
 
+## Serving & Live Pull-Through Caching (`--offline` vs `--no-offline`)
+
+Both `gobag serve` and `gobag run` default to **`--offline`** (strict air-gap mode): every request is answered exclusively from the local bag, no upstream network calls are ever made, and any missing artefact is logged to `gobag misses`.
+
+Pass **`--no-offline`** whilst online to enable **live pull-through caching**. On each request, `gobag` checks the local bag first—serving cached artefacts immediately (`HIT`)—and on a cache miss fetches the requested package from its upstream registry, verifies integrity, stores it in the bag (`CACHED`), and streams it back to your tool:
+
+```bash
+# Persistent pull-through server (populates ./client-a as tools run)
+gobag serve --no-offline --bag ./client-a --listen 127.0.0.1:8080
+
+# Wire your current shell to the running server and run regular tools
+eval "$(gobag env --bag ./client-a --addr http://127.0.0.1:8080)"
+uv sync --no-cache
+npm ci --cache "$(mktemp -d)"
+
+# Or capture in a single self-contained command or interactive subshell
+gobag run --no-offline --bag ./client-a -- uv sync --no-cache
+gobag run --no-offline --bag ./client-a
+
+# Onsite: strictly offline (--offline is the default)
+gobag serve --bag ./client-a.gobag.tar.zst
+gobag serve --offline --bag ./client-a.gobag.tar.zst
+```
+
+You can also customize upstream registries during `--no-offline` pull-through with environment variables: `GOBAG_PYPI_UPSTREAM`, `GOBAG_NPM_UPSTREAM`, `GOBAG_TERRAFORM_REGISTRY`, and `GOBAG_OCI_UPSTREAM`.
+
 ## CRUD & Storage Commands
 
 | Command | Purpose |
 | :--- | :--- |
+| `gobag serve [--offline\|--no-offline]` | Run the portable registry HTTP server (`--offline` by default; `--no-offline` enables live pull-through caching) |
+| `gobag run [--offline\|--no-offline] [-- <cmd>]` | Run a command or interactive subshell against a directory or packed archive (`--offline` by default) |
 | `gobag sync -f gobag.yaml` | Declaratively synchronize a manifest into `--bag` |
 | `gobag add <pypi\|npm\|release\|url> <spec>` | Add a single package, release, or file |
 | `gobag ls [--type ...] [--search ...] [--platform ...]` | List stored artefacts |
