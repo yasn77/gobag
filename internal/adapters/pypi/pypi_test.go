@@ -243,3 +243,133 @@ wheels = [
 		t.Fatalf("cached downloadPyPIFile failed: %v", err)
 	}
 }
+
+func TestPyPILivePullThroughAndOfflineReplay(t *testing.T) {
+	whlV1 := "wheel-v1-pinned-payload-0123456789"
+	whlV2 := "wheel-v2-latest-payload-abcdefghij"
+	sumHex := func(s string) string {
+		h := sha256.Sum256([]byte(s))
+		return hex.EncodeToString(h[:])
+	}
+
+	var downloadsV1, downloadsV2 int
+	var up *httptest.Server
+	up = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/simple/multi-ver/":
+			w.Header().Set("Content-Type", pep691MediaType)
+			_ = json.NewEncoder(w).Encode(simpleProjectResponse{
+				Name: "multi-ver",
+				Files: []simpleFile{
+					{Filename: "multi_ver-1.0.0-py3-none-any.whl", URL: up.URL + "/dl/v1.whl", Hashes: map[string]string{"sha256": sumHex(whlV1)}, RequiresPython: ">=3.9"},
+					{Filename: "multi_ver-2.0.0-py3-none-any.whl", URL: up.URL + "/dl/v2.whl", Hashes: map[string]string{"sha256": sumHex(whlV2)}, RequiresPython: ">=3.11"},
+				},
+			})
+		case "/dl/v1.whl":
+			downloadsV1++
+			_, _ = io.WriteString(w, whlV1)
+		case "/dl/v2.whl":
+			downloadsV2++
+			_, _ = io.WriteString(w, whlV2)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer up.Close()
+
+	st, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = st.Close() }()
+
+	ad := NewAdapter(up.URL + "/simple")
+	ad.Client = up.Client()
+	srvOn := server.New(st, server.Options{Online: true}, ad)
+	tsOn := httptest.NewServer(srvOn.Handler())
+	defer tsOn.Close()
+
+	// 1. uv/pip queries PEP 691 index -> sees BOTH 1.0.0 and 2.0.0 rewritten to /pypi/files/, with 0 downloads yet
+	reqIdx, _ := http.NewRequest(http.MethodGet, tsOn.URL+"/pypi/simple/multi-ver/", nil)
+	reqIdx.Header.Set("Accept", pep691MediaType)
+	respIdx, err := http.DefaultClient.Do(reqIdx)
+	if err != nil || respIdx.StatusCode != http.StatusOK {
+		t.Fatalf("online PEP 691 index failed: %v %v", respIdx, err)
+	}
+	var idxDoc struct {
+		Files []projectIndexFile `json:"files"`
+	}
+	_ = json.NewDecoder(respIdx.Body).Decode(&idxDoc)
+	_ = respIdx.Body.Close()
+	if len(idxDoc.Files) != 2 || downloadsV1 != 0 || downloadsV2 != 0 {
+		t.Fatalf("expected 2 rewritten files with 0 eager downloads, got files=%d dl1=%d dl2=%d", len(idxDoc.Files), downloadsV1, downloadsV2)
+	}
+
+	// 2. uv requests pinned older version 1.0.0 with a Range header -> pulls full wheel into bag, returns 206 + X-Gobag-Cached: true
+	reqRange, _ := http.NewRequest(http.MethodGet, tsOn.URL+"/pypi/files/multi-ver/multi_ver-1.0.0-py3-none-any.whl", nil)
+	reqRange.Header.Set("Range", "bytes=0-7")
+	respRange, err := http.DefaultClient.Do(reqRange)
+	if err != nil || respRange.StatusCode != http.StatusPartialContent {
+		t.Fatalf("pull-through range request failed: %v %v", respRange, err)
+	}
+	part, _ := io.ReadAll(respRange.Body)
+	_ = respRange.Body.Close()
+	if string(part) != "wheel-v1" || respRange.Header.Get("X-Gobag-Cached") != "true" || downloadsV1 != 1 {
+		t.Fatalf("unexpected first pull-through: body=%q cached=%q dl1=%d", string(part), respRange.Header.Get("X-Gobag-Cached"), downloadsV1)
+	}
+
+	// 3. Second request for the same wheel -> served purely from local cache (no second upstream download!)
+	respHit, err := http.Get(tsOn.URL + "/pypi/files/multi-ver/multi_ver-1.0.0-py3-none-any.whl")
+	if err != nil || respHit.StatusCode != http.StatusOK {
+		t.Fatalf("cached wheel hit failed: %v %v", respHit, err)
+	}
+	fullBody, _ := io.ReadAll(respHit.Body)
+	_ = respHit.Body.Close()
+	if string(fullBody) != whlV1 || respHit.Header.Get("X-Gobag-Hit") != "true" || downloadsV1 != 1 {
+		t.Fatalf("expected local cache hit, got hit=%q dl1=%d", respHit.Header.Get("X-Gobag-Hit"), downloadsV1)
+	}
+
+	// 4. Direct file request on a cold adapter (no prior index call) pulls v2 on demand!
+	coldAd := NewAdapter(up.URL + "/simple")
+	coldAd.Client = up.Client()
+	tsCold := httptest.NewServer(server.New(st, server.Options{Online: true}, coldAd).Handler())
+	defer tsCold.Close()
+	respV2, err := http.Get(tsCold.URL + "/pypi/files/multi-ver/multi_ver-2.0.0-py3-none-any.whl")
+	if err != nil || respV2.StatusCode != http.StatusOK || downloadsV2 != 1 {
+		t.Fatalf("cold pull-through v2 failed: resp=%v err=%v dl2=%d", respV2, err, downloadsV2)
+	}
+	_ = respV2.Body.Close()
+
+	// 5. Close upstream completely and serve strictly offline (default mode)!
+	up.Close()
+	tsOff := httptest.NewServer(server.New(st, server.Options{Online: false}, NewAdapter(up.URL+"/simple")).Handler())
+	defer tsOff.Close()
+
+	offIdx, err := http.Get(tsOff.URL + "/pypi/simple/multi-ver/")
+	if err != nil || offIdx.StatusCode != http.StatusOK {
+		t.Fatalf("offline index replay failed: %v %v", offIdx, err)
+	}
+	offHTML, _ := io.ReadAll(offIdx.Body)
+	_ = offIdx.Body.Close()
+	if !strings.Contains(string(offHTML), "multi_ver-1.0.0-py3-none-any.whl") || !strings.Contains(string(offHTML), "multi_ver-2.0.0-py3-none-any.whl") {
+		t.Fatalf("offline HTML index missing cached wheels: %s", string(offHTML))
+	}
+
+	offWhl, err := http.Get(tsOff.URL + "/pypi/files/multi-ver/multi_ver-1.0.0-py3-none-any.whl")
+	if err != nil || offWhl.StatusCode != http.StatusOK {
+		t.Fatalf("offline wheel replay failed: %v %v", offWhl, err)
+	}
+	_ = offWhl.Body.Close()
+
+	// Online mode with upstream closed: index falls back to cached items, unknown file returns 404!
+	fbIdx, err := http.Get(tsOn.URL + "/pypi/simple/multi-ver/")
+	if err != nil || fbIdx.StatusCode != http.StatusOK {
+		t.Fatalf("online fallback HTML index failed: %v %v", fbIdx, err)
+	}
+	_ = fbIdx.Body.Close()
+	missFile, err := http.Get(tsOn.URL + "/pypi/files/multi-ver/no-such.whl")
+	if err != nil || missFile.StatusCode != http.StatusNotFound {
+		t.Fatalf("expected 404 for unknown online wheel, got %v %v", missFile, err)
+	}
+	_ = missFile.Body.Close()
+}

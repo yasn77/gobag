@@ -172,3 +172,20 @@ func envDefault(key, fallback string) string {
 	}
 	return fallback
 }
+
+func resolveOnlineMode(cmd *cobra.Command, offline, noOffline, online bool) (bool, error) {
+	offlineSet := cmd.Flags().Changed("offline")
+	if offlineSet && offline && noOffline {
+		return false, fmt.Errorf("cannot specify both --offline and --no-offline")
+	}
+	if offlineSet && offline && online {
+		return false, fmt.Errorf("cannot specify both --offline and --online")
+	}
+	if noOffline || online {
+		return true, nil
+	}
+	if offlineSet && !offline {
+		return true, nil
+	}
+	return false, nil
+}

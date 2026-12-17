@@ -22,7 +22,7 @@ type Options struct {
 	Online     bool
 	TLSCert    string
 	TLSKey     string
-	OnRequest  func(status int, ecosystem, method, reqPath string, dur time.Duration, hit bool)
+	OnRequest  func(status int, ecosystem, method, reqPath string, dur time.Duration, hit, cached bool)
 }
 
 // Adapter mounts one ecosystem's routes onto the gobag HTTP server.
@@ -117,11 +117,12 @@ func (s *Server) wrapHandler(ecosystem string, next http.Handler) http.Handler {
 		next.ServeHTTP(rw, r)
 
 		hit := rw.status < 400
+		cached := rw.Header().Get("X-Gobag-Cached") == "true"
 		if rw.status == http.StatusNotFound || rw.status == http.StatusServiceUnavailable {
 			_ = s.store.RecordMiss(ecosystem, r.Method, r.URL.Path, r.URL.RawQuery)
 		}
 		if s.opts.OnRequest != nil {
-			s.opts.OnRequest(rw.status, ecosystem, r.Method, r.URL.Path, time.Since(start), hit)
+			s.opts.OnRequest(rw.status, ecosystem, r.Method, r.URL.Path, time.Since(start), hit, cached)
 		}
 	})
 }
@@ -191,7 +192,9 @@ func ServeArtifactBlob(w http.ResponseWriter, r *http.Request, st *store.Store, 
 		w.Header().Set("Content-Type", a.ContentType)
 	}
 	w.Header().Set("ETag", fmt.Sprintf("%q", a.BlobSHA256))
-	w.Header().Set("X-Gobag-Hit", "true")
+	if w.Header().Get("X-Gobag-Hit") == "" {
+		w.Header().Set("X-Gobag-Hit", "true")
+	}
 	w.Header().Set("X-Gobag-SHA256", a.BlobSHA256)
 
 	name := a.Filename
@@ -203,6 +206,13 @@ func ServeArtifactBlob(w http.ResponseWriter, r *http.Request, st *store.Store, 
 		modTime = time.Now().UTC()
 	}
 	http.ServeContent(w, r, name, modTime, f)
+}
+
+// ServePulledArtifactBlob serves a freshly pulled-through artifact and marks it as cached on this request.
+func ServePulledArtifactBlob(w http.ResponseWriter, r *http.Request, st *store.Store, a *store.Artifact) {
+	w.Header().Set("X-Gobag-Hit", "false")
+	w.Header().Set("X-Gobag-Cached", "true")
+	ServeArtifactBlob(w, r, st, a)
 }
 
 // WriteMiss writes a clear offline miss response with diagnostic headers.

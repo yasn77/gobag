@@ -1,60 +1,60 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:941937eff8b088438d8dc8d2083479671b505c002a8f69b842e344e16044afd3",
+  "pageVersion": "sha256:bd3ef96a098c9cc3b3045995510dcf2ec02228d8bdc80481c12b1eb955977518",
   "claims": [
     {
       "id": "claim_b6b1f4b8d9b845daa399cde4c0fbe802",
-      "statement": "The PyPI adapter serves both PEP 503 HTML and PEP 691 JSON Simple indexes with Range-capable wheel downloads, online pull-through on miss, and multi-arch uv.lock pulling.",
+      "statement": "The PyPI adapter serves both PEP 503 HTML and PEP 691 JSON Simple indexes with Range-capable wheel downloads, rewrites upstream indexes and caches wheels/sdists on demand under online pull-through with per-path locking, and supports multi-arch uv.lock pulling.",
       "evidence": [
         {
-          "resource": "repo://internal/adapters/pypi/pypi.go#L314-L343",
-          "version": "repo-lines-v1:sha256:8b6a491683de70342d5334a5c40dd09fdfec4b76b900b7f8f6814bcffb59d94e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDJlYTBhMTk4ZWQzMDMyMDE1ZDZmNjQxOGFhYmFjYjM2NmNhM2RmMDM1NmYwYjMyMTM5ODcxN2YxMzVjYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyMjNkNjBlNGY5MTg4Y2FhMjA5YWE3ZWUxNTkyZjFjNGI1MTE2OTBjODA5NzgzYzU4OTRmOGY3ZWM2ZDlkMDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZWUwYWIwZGQ5NWI4YmQyOWE0NThiOTg1NzYyYTcyM2Y4ODZiYzk2YzY1Y2VhNWI3NmIxMGQxOWYwZGJkMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxZTY2OTI0YzdhNzUzZGVlMzcxMTVmNTZlOWE0YTIzMjMyMmUxNzBlMWQzOGUzZmUwYWQ1YTBmMWRkNDM3YzYifQ"
+          "resource": "repo://internal/adapters/pypi/pypi.go#L115-L364",
+          "version": "repo-lines-v1:sha256:37f15fb1262950ba0b2c81964f2ffe63154f7fe778f59ffeafa90d1804473f68:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MzVlZTE3NTg5OTk3ODM0Nzk5OTVjN2MzNjhlYTA3N2VhZDcxMWNmZGJmZDVlMzhiNzU4NmIyMjhmOTczOTAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5YWJjZGNlYTdkMTEyNjkwMmE5ODYwOWQ0M2ZmOGUwYjc1ZGFhMGY1NWFmNDMzY2ZkM2IwZDA1NTAzOWFlOWQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1MGYwZmVjOTBmYTAxMGE4ODNiY2Y2ZTljZGZhZDcyZDQ2MGI4Nzg3MGI0Y2JkOGMwMTM5MzU5NzNhYTRkNjAyIn0"
         },
         {
-          "resource": "repo://internal/adapters/pypi/pypi.go#L52-L190",
-          "version": "repo-lines-v1:sha256:163ca3178527e12f90bc3fef01b5bc4f7246e3148c9cace4cf1bb4331729dc36:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MzVlZTE3NTg5OTk3ODM0Nzk5OTVjN2MzNjhlYTA3N2VhZDcxMWNmZGJmZDVlMzhiNzU4NmIyMjhmOTczOTAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5YWJjZGNlYTdkMTEyNjkwMmE5ODYwOWQ0M2ZmOGUwYjc1ZGFhMGY1NWFmNDMzY2ZkM2IwZDA1NTAzOWFlOWQ4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI0MjUyMGYzMTBlZWEyM2FkM2MwMDI3OWYwNjQ1ZTlhNWMxMDk5YjU4OTE1YzQ0ZTNlNGMwZWFlMGMyM2VmZTU4In0"
+          "resource": "repo://internal/adapters/pypi/pypi.go#L487-L520",
+          "version": "repo-lines-v1:sha256:00a1aed2e26f7b21852cb831e6fd22d051e8210ced06eac39da67618664c4518:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1ZDJlYTBhMTk4ZWQzMDMyMDE1ZDZmNjQxOGFhYmFjYjM2NmNhM2RmMDM1NmYwYjMyMTM5ODcxN2YxMzVjYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUzMjMyNzk1ZGFiYjk5ZmVmYzgwNWQ2NmYxMzkyNWRjMmNiZGI0NTQyY2IyNjBlYzRhMWIwNDg2ZTI1Njk2ZDAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1ZWUwYWIwZGQ5NWI4YmQyOWE0NThiOTg1NzYyYTcyM2Y4ODZiYzk2YzY1Y2VhNWI3NmIxMGQxOWYwZGJkMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyZWRmZWFiNGY0NWYxOGU0OTA3YTk0YzVjOTU5OTVjNTUzMWI1ZTlhNjc5MWNkYmZlYzdjZjNiMjZjZDNiOTEifQ"
         }
       ]
     },
     {
       "id": "claim_d734fe3d42e8437bbf0190da054e47d3",
-      "statement": "The npm adapter handles URL-encoded scoped packages via RawPath, rewrites packument dist.tarball URLs to the serving gobag host while preserving SRI integrity hashes, and filters package-lock.json optional native packages by OS/CPU platforms.",
+      "statement": "The npm adapter handles URL-encoded scoped packages via RawPath, rewrites packument dist.tarball URLs to the serving gobag host while preserving SRI integrity hashes, pulls and caches tarballs on miss under online mode (including direct npm ci requests), and filters package-lock.json optional native packages by OS/CPU platforms.",
       "evidence": [
         {
-          "resource": "repo://internal/adapters/npm/npm.go#L297-L356",
+          "resource": "repo://internal/adapters/npm/npm.go#L466-L525",
           "version": "repo-lines-v1:sha256:f0d602f026fccf8e4a3fc6be52c3186378535b9864cdbd6a746bfc5658ace108:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YzgwMmRlZjFmZGM1MWY4NTVlZjRiZDFmMDM4MGU5NDM4NzMxZGEzNzk3NGVjMjNiYzBkM2FjN2RmMWZmNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4Yzg3MTA4NjcyNzcyMmI2ZmQ1MDQ0Mzc1ZTQzMGQyMWIyZWJjM2ExYzA3MGRlMzRhMThlN2MxZTI0YzIxMDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYTlkNGNhN2U0Y2RkYzdhMTY0YjZkNzliYjhjM2E4ZTM0MzdhMWUwY2FlYTc0Yzk3MzQ0YTM5ZGU5NGEzMDcifQ"
         },
         {
-          "resource": "repo://internal/adapters/npm/npm.go#L41-L169",
-          "version": "repo-lines-v1:sha256:c52be80b255b4cef5e87c72289aea5b0324d55563ce7c69a64f5db6adad441b2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MzVlZTE3NTg5OTk3ODM0Nzk5OTVjN2MzNjhlYTA3N2VhZDcxMWNmZGJmZDVlMzhiNzU4NmIyMjhmOTczOTAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI3OTJhYzRlOWYwZGFjZjRmNTdjNDY1MzVlYzNlMDEwNmRmMjkzYWJlYjQ0MzBiOTNlODc3ZTk5ZGJhMTMyYzRmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2YzZDE4NmVhOGE2MTgyNTQ3NDdhN2RhOGUyMGRmNTdiZjUyNGMyODBhYmZmM2JjYTZlMmEzYzM0ODg4ZDI3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1NWZmZGQyNDE0NmMxMmE1ZDU4M2EyYjU5YzExMjg3ZDI3ZDg4N2E0ZjEzM2RiY2UwYjgzZWY5OWFhMzk4MjVkIn0"
+          "resource": "repo://internal/adapters/npm/npm.go#L94-L348",
+          "version": "repo-lines-v1:sha256:11bf38792a79d17caa78ceeac19ce9f50fea72c19a8d2913a653b9f23bf3143c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MzVlZTE3NTg5OTk3ODM0Nzk5OTVjN2MzNjhlYTA3N2VhZDcxMWNmZGJmZDVlMzhiNzU4NmIyMjhmOTczOTAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJjODkzZjAxZDFkNzI0Nzg5NzMyZmE0NDNlNTZlNzJlMzZlNjg5MWYxZTE5ZTlmMmIzM2EzMTcwMjY2MjRjODA4IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2YzZDE4NmVhOGE2MTgyNTQ3NDdhN2RhOGUyMGRmNTdiZjUyNGMyODBhYmZmM2JjYTZlMmEzYzM0ODg4ZDI3IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2MTgyMzJhMzNhMDc5NmIyODIyOGJhMDZlYTJhZjcwMGIwNDgyNzY3N2JjYTgxMGE1ODAyODQ4MzFhZmI2NWUxIn0"
         }
       ]
     },
     {
       "id": "claim_bdbb8585077c4d47b6b42e21b7a7fb70",
-      "statement": "The Terraform adapter implements the Provider Network Mirror protocol, exports zero-TLS filesystem_mirror directories, and hydrates stored registry modules into .terraform/modules/modules.json with zip-slip protection.",
+      "statement": "The Terraform adapter implements the Provider Network Mirror protocol with online pull-through for version indexes and provider zips, exports zero-TLS filesystem_mirror directories, and hydrates stored registry modules into .terraform/modules/modules.json with zip-slip protection.",
       "evidence": [
         {
-          "resource": "repo://internal/adapters/terraform/terraform.go#L267-L441",
-          "version": "repo-lines-v1:sha256:b2738c4d1c75b1bd9fa0e9ae9e9373691ef13e059eeb5a65a9dbb380113f5e7d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTc1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJmZTFiNDlkYzcyZjYzMjYzZGM0ZjgxZGQyMWRmM2VkYmZlNjVlOTY1ZTdhZjI4YzQzODhhZjI3NDU4ZWU2MGNmIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZTcyNmJhYzA4MDZmZDg5ZGU2Zjc5ZWIwY2NjMzRjM2Q1MWRiODlmYzMxZjNjYWRhMTU4MjJhN2EyNjFlMjdlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI1YmNlYWM5YmEwNjY3NjIxZDNmNzg0MmNmYTNjYjgzM2Y4YWY3ZTM4YThhZTc5MmM3OGFhNWI3ZGRhZmEwMzM5In0"
+          "resource": "repo://internal/adapters/terraform/terraform.go#L135-L267",
+          "version": "repo-lines-v1:sha256:a26f2d2f3c2ca3ec93664ef61d3af43b81684d8ddf4383b0e3f49fbd4d1244d7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MzVlZTE3NTg5OTk3ODM0Nzk5OTVjN2MzNjhlYTA3N2VhZDcxMWNmZGJmZDVlMzhiNzU4NmIyMjhmOTczOTAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIxYmNmMGQ2NzM1MDgzY2NhNTRjYjQyZTUxOGY4NGYzMWQ5ZGNlYjhlOWNmZjM3OGQwN2ExZWIzZjI1ODYwZGMzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJhYTgxYTQ5NzVhYjg0ZmQ4MmQ4ZGI5ZmY3ZGFlN2U2MWVlMWRjYTI4OWQyZmEwN2VmNDhhZDg3MmEzNTdiNWM1In0"
         },
         {
-          "resource": "repo://internal/adapters/terraform/terraform.go#L38-L102",
-          "version": "repo-lines-v1:sha256:c803f1093e8ea9a137adbfdce823b67dd6689cddd47b3772dd59812520da644c:eyJzZWxlY3RlZExpbmVDb3VudCI6NjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YTgwMzYyMGY5YjBkNTQzOTFiMGUzYWU0ODNmNzkwN2M3YjIzMjg1ZGJhZWI1ZjNjOWYwM2YwYjY4NTI5ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0MjE1ZWE1ODdiMDFiZWQ2ZGNiY2JhYWMxMWNkMDQ1N2MyNTY5NWU4NmVhMzI5YzFmYzYyZDFhMjA3ZmE1YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyNDQyMjk2YzQxMzM4YWUyY2MwNTEwNjRjOTY0MDc2NTFhMWQzNzk5YTAwNGQ4ODQyMDkyMGRmYTYxNzg1NzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMjJlNzEwMGQwZTY3YTgzYTBmM2U3MmQwN2E2YjU3ZTFmNmJiNzI2N2M1YmRlZjNjOWQzNDhmY2IzMmYxNTUifQ"
+          "resource": "repo://internal/adapters/terraform/terraform.go#L425-L604",
+          "version": "repo-lines-v1:sha256:e8d088873953360cada3cbc774dbdce8d9aed96bc02d88d10a2d518bc5b64ae2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyMDVlNTVkY2FiMjcwNTc2YWRkOWI0NmUzZGVmNzI0MDA5OGZiZjM5ODZkYzNmOTQ3ZWRiNjc0ZjI5ZmVjNmZmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5N2NlMWMxZmRiYjJkZmYwYjNmYjk5Nzg4OTk3YWExZmI3ZDk2Y2Y1OTZhOTg3OWM3MjBjMGU5ODA3ZWQ1ODMxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI3NzAzZWUyY2Y0MGZjYmMzMTgwMmQ3ZGJkZmFiMWE2YzVlYzAyMmM2NWIxZmU4NDUwZDA1ZmQyNzJiZGFhNzg5In0"
         }
       ]
     },
     {
       "id": "claim_719f2ffee36e4ba984b84122f8bd1aed",
-      "statement": "The Git adapter mirrors bare repositories with git update-server-info and serves read-only Git Dumb HTTP in pure Go so minimal OCI containers do not require a git binary at serve time.",
+      "statement": "The Git adapter mirrors bare repositories with git update-server-info, serves read-only Git Dumb HTTP in pure Go so minimal OCI containers do not require a git binary at serve time, and clones/caches uncached repositories on demand under online pull-through.",
       "evidence": [
         {
-          "resource": "repo://internal/adapters/git/git.go#L135-L202",
-          "version": "repo-lines-v1:sha256:1f9e97b524cdf9d1b043ae5d7ce7cb9967c43f391275ad8ec5a226ad66fa2b88:eyJzZWxlY3RlZExpbmVDb3VudCI6NjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNzZiMDM0ZTM3NDAzZWM4NjQ5NWQwMWYwZjMyMGJmODQ5ODI0NjFkZGJmYjUwOGE0YzJjZjQ3ZWNiZmU0MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlYWRkOTFkNTgyMmIwODc4NWNkOTliOTQ1M2NmYzY0ZjVlMTZjZDhmNTUxZGVhZjEzYjQyOTMwNGEzZTQ0MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA2MjM0NGEwMzA0YjdiYjJhNmI5NWE4ZWI2NjVjMzc4ZDM3N2RjZDNiYjFiOTNjMGZiMTBhYTQ3M2NiNjM1NTcifQ"
+          "resource": "repo://internal/adapters/git/git.go#L184-L252",
+          "version": "repo-lines-v1:sha256:8b3383f34b82e82ea6c3a135d0ae83234a86073d315681ca541f706ee7c7dbec:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzNzZiMDM0ZTM3NDAzZWM4NjQ5NWQwMWYwZjMyMGJmODQ5ODI0NjFkZGJmYjUwOGE0YzJjZjQ3ZWNiZmU0MzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlYWRkOTFkNTgyMmIwODc4NWNkOTliOTQ1M2NmYzY0ZjVlMTZjZDhmNTUxZGVhZjEzYjQyOTMwNGEzZTQ0MzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkNmFjNmY1ODRkY2NjZjg0MTc5M2ZjMjgzYTVjY2U1ODNhYTZmOTcyNGY3MWE2ODA4YmJlMGIyZjgwNDBjNmEifQ"
         },
         {
-          "resource": "repo://internal/adapters/git/git.go#L41-L109",
-          "version": "repo-lines-v1:sha256:b5e59ef8e17eea52c777f32aa739ea2a62b3d135d3a87d481942e34f367180ca:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3YTgwMzYyMGY5YjBkNTQzOTFiMGUzYWU0ODNmNzkwN2M3YjIzMjg1ZGJhZWI1ZjNjOWYwM2YwYjY4NTI5ODQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZTJkN2U3MjI3ZjU2NzBhZGE3YWQ1Zjg2MWJjM2VhYTRjNzkxNmE5Zjc0ZWNhYTE1NTM3OTc3ODBiNTdjOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ3YWI1MDAyOThlODZhNjJjMGZjZWQ5NDNhY2U1ZjVmNzJhYmYyY2ZmYjU0ZmEyNTE0ODA1MjY5MWUwMWQ0ZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI2YjhlNGQxNGIwYTAzYTY4YzA4ODhjZGRjMTc4NGY0ODU2ODZkZmYwMmJmYTE1MzIwY2E0MzE5ZTg1MTUwMzUifQ"
+          "resource": "repo://internal/adapters/git/git.go#L62-L161",
+          "version": "repo-lines-v1:sha256:62f6a48ca9d415a36695de6e2b087724c2e2bdd7c3614f441055bdfe0bac425d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI2MzVlZTE3NTg5OTk3ODM0Nzk5OTVjN2MzNjhlYTA3N2VhZDcxMWNmZGJmZDVlMzhiNzU4NmIyMjhmOTczOTAxIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJjZDBjOWQ3Y2I0OTNjYWJhMTljNGVkYWQyOTM5ZWNlM2VmYTU1NjJlOGQ3YzM3ZDQ3YjcyMWMzZWM5ZTI5MjFmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2MjM0MjI5MGU1NTJiZTM2YjllNjNjNjFlMzNjYTFkYjg2NzRlZDEyMmEzMzNlNTY3NmZmNzM5OTNmZDEyOGYxIn0"
         }
       ]
     },
@@ -74,21 +74,21 @@
     },
     {
       "id": "claim_4c35765e4c6347ae87c0614369f4aaee",
-      "statement": "The OCI adapter serves read-only /v2/ manifests (indexed by both tag and sha256 digest) and CAS blobs, and pulls single-arch or platform-filtered multi-arch OCI image indexes via go-containerregistry.",
+      "statement": "The OCI adapter serves read-only /v2/ manifests (indexed by both tag and sha256 digest) and CAS blobs, pulls and caches images on manifest miss under online pull-through, and pulls single-arch or platform-filtered multi-arch OCI image indexes via go-containerregistry.",
       "evidence": [
         {
-          "resource": "repo://internal/adapters/oci/oci.go#L29-L69",
-          "version": "repo-lines-v1:sha256:19a4d5cad24029a851b3c869f26c04d8ca1f8afb2fca3408a1feb39ec4625c11:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTliNWU5MDE5YzhkYjg3ODNlYzljM2ZlYmIwYTJjOTg2MmY2MWEwNWMzMDhmZTg5NWU0YTliZWQwM2VkYjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI3Yzc1OGE5ZjI2OGI2NTc5NDliZWZlNTBmNDgwYzA2NDhmNjU2YWY4N2QzZmE1NWJkOTY2ZjY0OWYxNGQ1OTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwYjg2YTkxZTk4MTI1ZTI3YmMxZjcxYWExMGU1NGMyYjUwN2E5MDJmNzJlZGNlMTdhOGY5OWU2MWZmMzk2OTAifQ"
+          "resource": "repo://internal/adapters/oci/oci.go#L145-L219",
+          "version": "repo-lines-v1:sha256:7fc9ac448941c71e40b433b0528a37865920b1d46b0cc3f9bc6bcb031e553406:eyJzZWxlY3RlZExpbmVDb3VudCI6NzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5M2EwODI5NDc1MmY3ZjJkMmMwZDFlNTJjN2UxNTFlYTBjODBjMWJlYjk0NTc2NDZhM2E3YTk4ZGM0NTJmMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4Y2U5MDgxMGFkM2YzYzY3OGExN2Y0OGI5NmM0MGQ2ZDkwYTYxYzI0NzFiOGIwOGE1MThjOWVhMmVjNzk5ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1MDg2YTE4OTNlMTVhOTNkMzFkMTFlMzcxYWFjOWIzZDAxMjA4ODE1MjAwYWY2ZWJkZmI0ZTY0MTgwOWRiMmEifQ"
         },
         {
-          "resource": "repo://internal/adapters/oci/oci.go#L81-L157",
-          "version": "repo-lines-v1:sha256:d86c95b9c621c55976d0e9f42c5456790ecc04bd9a819d05a72b152959f9ca84:eyJzZWxlY3RlZExpbmVDb3VudCI6NzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5M2EwODI5NDc1MmY3ZjJkMmMwZDFlNTJjN2UxNTFlYTBjODBjMWJlYjk0NTc2NDZhM2E3YTk4ZGM0NTJmMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdkODdhMmQ3YTk0YjExODNmNzQxMmFiNzZjNDRhYjExNjdjZTQ4ZTE2NTU5ZDExNGU0Y2M5MmQ2NTEyMzgwMjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ4Y2U5MDgxMGFkM2YzYzY3OGExN2Y0OGI5NmM0MGQ2ZDkwYTYxYzI0NzFiOGIwOGE1MThjOWVhMmVjNzk5ODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwNDUwY2Y5YWRmMTVjYzZkYjdmYTljMmIzMDg2YzkxZTI3NmM3YjVlODIyMDU0NGExYjFkMGM0MTFjMmIyYzcifQ"
+          "resource": "repo://internal/adapters/oci/oci.go#L57-L143",
+          "version": "repo-lines-v1:sha256:739cc1977fdc2d9795362707c9ad29e6e7b00d50ac764b4f08d5e1a78672f84f:eyJzZWxlY3RlZExpbmVDb3VudCI6ODcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzNWVlMTc1ODk5OTc4MzQ3OTk5NWM3YzM2OGVhMDc3ZWFkNzExY2ZkYmZkNWUzOGI3NTg2YjIyOGY5NzM5MDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMGM5ZDdjYjQ5M2NhYmExOWM0ZWRhZDI5MzllY2UzZWZhNTU2MmU4ZDdjMzdkNDdiNzIxYzNlYzllMjkyMWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyYmYxZGI2MjUwZTQ1Y2M3MzBjMmU2NmJmMWEzNTgzYThjNWRmNTRkOGRiOGRmOGM4MDMyYWEwNWU0ODhmMTAifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-17T20:24:27.007Z"
+    "at": "2026-12-17T21:16:48.079Z"
   }
 }

@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/yasn77/gobag/internal/manifest"
 	"github.com/yasn77/gobag/internal/server"
@@ -27,15 +28,111 @@ const (
 )
 
 // Adapter serves the Terraform Provider Network Mirror Protocol under /terraform/.
-type Adapter struct{}
+type Adapter struct {
+	Client      *http.Client
+	RegistryURL string // optional override; falls back to GOBAG_TERRAFORM_REGISTRY or https://<hostname>
+
+	pullMu    sync.Mutex
+	pullLocks map[string]*sync.Mutex
+}
 
 // NewAdapter constructs the Terraform Provider Network Mirror adapter.
-func NewAdapter() *Adapter { return &Adapter{} }
+func NewAdapter() *Adapter {
+	return &Adapter{pullLocks: make(map[string]*sync.Mutex)}
+}
 
 func (a *Adapter) Ecosystem() string { return EcosystemProvider }
 func (a *Adapter) Prefix() string    { return "/terraform/" }
 
-func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
+func (a *Adapter) httpClient() *http.Client {
+	if a.Client != nil {
+		return a.Client
+	}
+	return http.DefaultClient
+}
+
+func (a *Adapter) resolveRegistryURL(hostname string) string {
+	if a.RegistryURL != "" {
+		return strings.TrimSuffix(a.RegistryURL, "/")
+	}
+	if envURL := strings.TrimSuffix(os.Getenv("GOBAG_TERRAFORM_REGISTRY"), "/"); envURL != "" {
+		return envURL
+	}
+	if hostname == "" || hostname == DefaultHostname {
+		return DefaultRegistry
+	}
+	return "https://" + hostname
+}
+
+func (a *Adapter) lockPath(servePath string) *sync.Mutex {
+	a.pullMu.Lock()
+	defer a.pullMu.Unlock()
+	if a.pullLocks == nil {
+		a.pullLocks = make(map[string]*sync.Mutex)
+	}
+	m, ok := a.pullLocks[servePath]
+	if !ok {
+		m = &sync.Mutex{}
+		a.pullLocks[servePath] = m
+	}
+	return m
+}
+
+type tfProviderVersionsResp struct {
+	Versions []struct {
+		Version   string `json:"version"`
+		Platforms []struct {
+			OS   string `json:"os"`
+			Arch string `json:"arch"`
+		} `json:"platforms"`
+	} `json:"versions"`
+}
+
+func (a *Adapter) fetchUpstreamVersions(ctx context.Context, hostname, ns, ptype string) (*tfProviderVersionsResp, error) {
+	apiURL := fmt.Sprintf("%s/v1/providers/%s/%s/versions", a.resolveRegistryURL(hostname), ns, ptype)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := a.httpClient().Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("terraform registry %s returned HTTP %d", apiURL, resp.StatusCode)
+	}
+	var doc tfProviderVersionsResp
+	if err := json.NewDecoder(resp.Body).Decode(&doc); err != nil {
+		return nil, err
+	}
+	return &doc, nil
+}
+
+func parseProviderZipFilename(filename, ptype string) (ver, plat string, ok bool) {
+	if !strings.HasSuffix(filename, ".zip") {
+		return "", "", false
+	}
+	stem := strings.TrimSuffix(filename, ".zip")
+	prefix := "terraform-provider-" + ptype + "_"
+	rest, found := strings.CutPrefix(stem, prefix)
+	if !found {
+		return "", "", false
+	}
+	parts := strings.Split(rest, "_")
+	if len(parts) < 3 {
+		return "", "", false
+	}
+	arch := parts[len(parts)-1]
+	goOS := parts[len(parts)-2]
+	ver = strings.Join(parts[:len(parts)-2], "_")
+	if ver == "" || goOS == "" || arch == "" {
+		return "", "", false
+	}
+	return ver, manifest.NormalizePlatform(goOS + "/" + arch), true
+}
+
+func (a *Adapter) Handler(st *store.Store, online bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -52,14 +149,24 @@ func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
 
 		switch {
 		case leaf == "index.json":
-			items, err := st.List(store.ListFilter{Ecosystem: EcosystemProvider, Name: providerName})
-			if err != nil || len(items) == 0 {
+			versions := make(map[string]map[string]any)
+			if items, err := st.List(store.ListFilter{Ecosystem: EcosystemProvider, Name: providerName}); err == nil {
+				for _, it := range items {
+					versions[it.Version] = map[string]any{}
+				}
+			}
+			if online {
+				if doc, err := a.fetchUpstreamVersions(r.Context(), hostname, namespace, ptype); err == nil {
+					for _, v := range doc.Versions {
+						if v.Version != "" {
+							versions[v.Version] = map[string]any{}
+						}
+					}
+				}
+			}
+			if len(versions) == 0 {
 				server.WriteMiss(w, EcosystemProvider, r.URL.Path)
 				return
-			}
-			versions := make(map[string]map[string]any)
-			for _, it := range items {
-				versions[it.Version] = map[string]any{}
 			}
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(map[string]any{"versions": versions})
@@ -81,6 +188,23 @@ func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
 					"url": it.Filename,
 				}
 			}
+			if online {
+				if doc, upErr := a.fetchUpstreamVersions(r.Context(), hostname, namespace, ptype); upErr == nil {
+					for _, v := range doc.Versions {
+						if v.Version != ver {
+							continue
+						}
+						for _, p := range v.Platforms {
+							osArch := p.OS + "_" + p.Arch
+							if _, exists := archives[osArch]; !exists {
+								archives[osArch] = map[string]any{
+									"url": fmt.Sprintf("terraform-provider-%s_%s_%s_%s.zip", ptype, ver, p.OS, p.Arch),
+								}
+							}
+						}
+					}
+				}
+			}
 			if len(archives) == 0 {
 				server.WriteMiss(w, EcosystemProvider, r.URL.Path)
 				return
@@ -89,12 +213,43 @@ func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
 			_ = json.NewEncoder(w).Encode(map[string]any{"archives": archives})
 
 		default:
-			art, err := st.FindByServePath(r.URL.Path)
-			if err != nil {
+			if art, err := st.FindByServePath(r.URL.Path); err == nil {
+				server.ServeArtifactBlob(w, r, st, art)
+				return
+			}
+			if !online {
 				server.WriteMiss(w, EcosystemProvider, r.URL.Path)
 				return
 			}
-			server.ServeArtifactBlob(w, r, st, art)
+			pl := a.lockPath(r.URL.Path)
+			pl.Lock()
+			defer pl.Unlock()
+
+			if art, err := st.FindByServePath(r.URL.Path); err == nil {
+				server.ServeArtifactBlob(w, r, st, art)
+				return
+			}
+			ver, plat, ok := parseProviderZipFilename(leaf, ptype)
+			if !ok {
+				server.WriteMiss(w, EcosystemProvider, r.URL.Path)
+				return
+			}
+			pulled, err := PullProvider(r.Context(), st, PullProviderOptions{
+				Client:      a.httpClient(),
+				RegistryURL: a.resolveRegistryURL(hostname),
+				Source:      providerName,
+				Version:     ver,
+				Platforms:   []string{plat},
+			})
+			if err != nil || len(pulled) == 0 {
+				http.Error(w, fmt.Sprintf("pull-through terraform provider failed: %v", err), http.StatusBadGateway)
+				return
+			}
+			art, err := st.FindByServePath(r.URL.Path)
+			if err != nil {
+				art = pulled[0]
+			}
+			server.ServePulledArtifactBlob(w, r, st, art)
 		}
 	})
 }

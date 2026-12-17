@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:23fe55d517578b3ad2950141213f60c0dd446bf5c3c882df19ed4bc81666d8d4",
+  "pageVersion": "sha256:df3facd83a6ab996df85646ea3dec77a5afb02145c967fa7e4ba4919b0d0940f",
   "claims": [
     {
       "id": "claim_7c25608c2cb64701bd7f5ab64bcc99dd",
-      "statement": "Every mounted registry adapter is wrapped to record HTTP 404 and 503 responses into the bag's misses table, and unknown top-level routes are similarly logged as misses.",
+      "statement": "Every mounted registry adapter is wrapped to detect X-Gobag-Cached pull-through events, record HTTP 404 and 503 responses into the bag's misses table, and log unknown top-level routes as misses.",
       "evidence": [
         {
-          "resource": "repo://internal/server/server.go#L113-L127",
-          "version": "repo-lines-v1:sha256:c994866cc0ae680a1fcfa9608b099e02a0ab549a81a10be3e20f25ba0cad0086:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NDNmZmE5ODVmMmUwMDU5MDBmNzA1NmVmNmE5YjgzZWRmYjNkN2I3N2ViMmNkZDAxNTViZDQyY2E4MmUyNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMTYxMDYyNWZmZGY3M2RiMWM3ZmM4MjUwMWNmMDY2OTk0ZmU3Zjg2OWMyMGM0NmUyMGFjOTMxNTFlMzY2YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxZmEwMDQ0NGQzODNlZjIyMjc4MmMyMzc1MDlmNDA2MTUxYmQwZDFiMzhjMDQ5NzAzMTUxMWRjOTNiM2ExNGEifQ"
+          "resource": "repo://internal/server/server.go#L113-L128",
+          "version": "repo-lines-v1:sha256:39b0688cf7e71d395a3ecefb1d9aff208955a04e4a15cc04bdcc82bcf2352766:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NDNmZmE5ODVmMmUwMDU5MDBmNzA1NmVmNmE5YjgzZWRmYjNkN2I3N2ViMmNkZDAxNTViZDQyY2E4MmUyNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMTYxMDYyNWZmZGY3M2RiMWM3ZmM4MjUwMWNmMDY2OTk0ZmU3Zjg2OWMyMGM0NmUyMGFjOTMxNTFlMzY2YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxZmEwMDQ0NGQzODNlZjIyMjc4MmMyMzc1MDlmNDA2MTUxYmQwZDFiMzhjMDQ5NzAzMTUxMWRjOTNiM2ExNGEifQ"
         },
         {
-          "resource": "repo://internal/server/server.go#L161-L167",
-          "version": "repo-lines-v1:sha256:53eb25bf1d667509f746e712994cd07a4e8c53f57ae896f29628a352ec9ff8bc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTkwMTRkNTI3YmQ5MWMwZTBkZmQzZTIzY2MxNzEzZWU4YTlmMzgyYTA1MzNiMTFlYjliM2ZhYmJkZGI1NzFmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA5NmY2MDVlODFiNzY2YTNjYTU0OTE0YzA1NzQ0MWI1YTlhZmQxMjRkYWQ0NzlmYzFjMTc5OTU1NTAxOTA4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZlNmVlYjJiZmM2YWNmNTliZmVjMzExOGE3YmE0MmM0ZWY2MjQ3MDYwMDg4MmNlOTg3NzM5YTE1NTEyYjAwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTM2YjAyNWE5MGYxMjczOWRiNjU1ZDgwYmJiMjU5MzNhMWZjMzYzZDU2YjA2OThlOTUxZGRiOWNjYzQ4M2NmNyJ9"
+          "resource": "repo://internal/server/server.go#L161-L168",
+          "version": "repo-lines-v1:sha256:f3ab6ba4b1ab2f401d7c2359f875af874231ea3bc92db589aa86b277675b53e9:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTFhNmYzYWUzY2Y0NzhhZDMxN2ZjYjMzMDk5YTBmZTFiMjA0YWJjMzYyZjJmMmI1ZjY4YWYwMGM0MGEzNGI0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA5NmY2MDVlODFiNzY2YTNjYTU0OTE0YzA1NzQ0MWI1YTlhZmQxMjRkYWQ0NzlmYzFjMTc5OTU1NTAxOTA4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYmZiZjUwNGI4NTQ5ODM2M2QxMmUxYmUwNThkNTkyNDg4ODZkY2FmOTViNDZkYzM4MGU4OWU4Nzc2YmRhMTc0MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTM2YjAyNWE5MGYxMjczOWRiNjU1ZDgwYmJiMjU5MzNhMWZjMzYzZDU2YjA2OThlOTUxZGRiOWNjYzQ4M2NmNyJ9"
         }
       ]
     },
     {
       "id": "claim_2df904afe3c54f86b4b726e562fc3860",
-      "statement": "ServeArtifactBlob streams CAS blobs via http.ServeContent with SHA-256 ETag and full HTTP Range support without buffering file contents into memory.",
+      "statement": "ServeArtifactBlob streams CAS blobs via http.ServeContent with SHA-256 ETag and full HTTP Range support without buffering file contents into memory, while ServePulledArtifactBlob marks freshly pulled-through blobs with X-Gobag-Hit: false and X-Gobag-Cached: true.",
       "evidence": [
         {
-          "resource": "repo://internal/server/server.go#L180-L203",
-          "version": "repo-lines-v1:sha256:1afc3fa80bbdf31f9fb3492336041787924ee7a88efe09cd553540055e2d149d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOGNkNDQ3MmI5NWRkZDIwOTA0NDFhMTNmYjRiNWUyZTVkY2FjNDhlNThkZTA1MmYwOTEzYTI4MjRiMDQyM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkM2NkZmE5Y2JhMWQ0ZDVhMDg3OWEyODA4MDY1MmYzNTRjMjljMDIzM2Q5NjRlYWYwZDdkMjk3YjMyYTg1MzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4OWIyNzA2NmI4N2IwNDY1NzhiNDA2OTE2Njg2ZDAyYWRiNjFiNWRlMzQ4ZTIwMjU4ZjliNmU2YzA5Y2JlYzkifQ"
+          "resource": "repo://internal/server/server.go#L182-L218",
+          "version": "repo-lines-v1:sha256:c3f3d64b013b18d51d7dc5ee0af2e66a1db01b81b9fbe6d340b5b4342174ca8e:eyJzZWxlY3RlZExpbmVDb3VudCI6MzcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ3YjNhMzQ1ZWQwZTJhNDVkMDE4NDM0NmMxMTlhNmZiNmFiMGY0MzZiZDkxYTkyOWZkZGQxNDliNTY4ZGMwZTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMzNTkwMzg3OGVmOGZjMGNjZDZmMDVjYzQ5MzNjMjg1NTBjMGNjNGI1NGZmZWY1NzZkYTVlYTNhNjNjNDlmNTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzYzhjODdlNTc4NGY3YmM2ZDRhNTJkNTQ5YTdkZjQ3MGY5MmExNGNiYTdkNzkxNWI5ZWFjZWM5M2Y2NjUxNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlYWNiY2I2NGNlNmU2ZjhjNmJhZTI4MmRmZTkyNDdhNjRkNDhmMDhmZTA0ODBhYzg3N2Q5OTAxZWYwYzBlM2IifQ"
         }
       ]
     },
@@ -59,6 +59,6 @@
   ],
   "verification": {
     "by": "openwiki/0.9.0",
-    "at": "2026-12-17T20:24:27.007Z"
+    "at": "2026-12-17T21:16:48.079Z"
   }
 }

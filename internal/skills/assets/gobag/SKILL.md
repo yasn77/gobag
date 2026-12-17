@@ -9,7 +9,23 @@ Use `gobag` to capture dependencies while online and serve them cleanly onsite i
 
 ## Core Workflows
 
-### 1. Declarative Preparation (Online)
+### 1. Populate While Online (Live Pull-Through or Declarative)
+
+**Option A — Live pull-through with regular tools (`--no-offline`):**
+`gobag serve` and `gobag run` default to strict `--offline` mode. Pass `--no-offline` whilst online so cache hits are served locally and misses are fetched from upstream and persisted into the bag:
+
+```bash
+# One-shot capture with automatic tool wiring
+gobag run --no-offline --bag ./client-bag -- uv sync --no-cache
+gobag run --no-offline --bag ./client-bag -- npm ci --cache "$(mktemp -d)"
+
+# Or run a persistent pull-through mirror
+gobag serve --no-offline --bag ./client-bag --listen 127.0.0.1:8080
+eval "$(gobag env --bag ./client-bag --addr http://127.0.0.1:8080)"
+uv sync --no-cache
+```
+
+**Option B — Declarative manifest (`gobag.yaml`) for multi-arch bundles:**
 Create or update a `gobag.yaml` manifest declaring target platforms, project directories (auto-discovering `uv.lock`, `package-lock.json`, `.terraform.lock.hcl`, `Chart.lock`), packages, GitHub Releases, and direct URLs, then synchronize:
 
 ```bash

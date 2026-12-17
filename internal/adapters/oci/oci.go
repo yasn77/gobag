@@ -6,7 +6,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
+	"sync"
 
 	"github.com/google/go-containerregistry/pkg/name"
 	v1 "github.com/google/go-containerregistry/pkg/v1"
@@ -19,15 +21,40 @@ import (
 const EcosystemName = "oci"
 
 // Adapter serves a read-only OCI Distribution Spec registry under /v2/.
-type Adapter struct{}
+type Adapter struct {
+	UpstreamRegistry string // optional upstream registry host for pull-through (defaults to Docker Hub / embedded host)
+	Transport        http.RoundTripper
+
+	pullMu    sync.Mutex
+	pullLocks map[string]*sync.Mutex
+}
 
 // NewAdapter constructs the OCI /v2/ HTTP adapter.
-func NewAdapter() *Adapter { return &Adapter{} }
+func NewAdapter() *Adapter {
+	return &Adapter{
+		UpstreamRegistry: os.Getenv("GOBAG_OCI_UPSTREAM"),
+		pullLocks:        make(map[string]*sync.Mutex),
+	}
+}
 
 func (a *Adapter) Ecosystem() string { return EcosystemName }
 func (a *Adapter) Prefix() string    { return "/v2/" }
 
-func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
+func (a *Adapter) lockPath(servePath string) *sync.Mutex {
+	a.pullMu.Lock()
+	defer a.pullMu.Unlock()
+	if a.pullLocks == nil {
+		a.pullLocks = make(map[string]*sync.Mutex)
+	}
+	m, ok := a.pullLocks[servePath]
+	if !ok {
+		m = &sync.Mutex{}
+		a.pullLocks[servePath] = m
+	}
+	return m
+}
+
+func (a *Adapter) Handler(st *store.Store, online bool) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Docker-Distribution-Api-Version", "registry/2.0")
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
@@ -59,13 +86,50 @@ func (a *Adapter) Handler(st *store.Store, _ bool) http.Handler {
 		}
 
 		// Direct lookup by ServePath: /v2/<repo>/manifests/<ref> or /v2/<repo>/blobs/<digest>
-		art, err := st.FindByServePath(r.URL.Path)
-		if err != nil {
-			server.WriteMiss(w, EcosystemName, r.URL.Path)
+		if art, err := st.FindByServePath(r.URL.Path); err == nil {
+			w.Header().Set("Docker-Content-Digest", "sha256:"+art.BlobSHA256)
+			server.ServeArtifactBlob(w, r, st, art)
 			return
 		}
-		w.Header().Set("Docker-Content-Digest", "sha256:"+art.BlobSHA256)
-		server.ServeArtifactBlob(w, r, st, art)
+
+		if online {
+			trimmed := strings.TrimPrefix(r.URL.Path, "/v2/")
+			if repo, ref, ok := strings.Cut(trimmed, "/manifests/"); ok && repo != "" && ref != "" {
+				pl := a.lockPath(r.URL.Path)
+				pl.Lock()
+				defer pl.Unlock()
+
+				if art, err := st.FindByServePath(r.URL.Path); err == nil {
+					w.Header().Set("Docker-Content-Digest", "sha256:"+art.BlobSHA256)
+					server.ServeArtifactBlob(w, r, st, art)
+					return
+				}
+
+				baseRepo := repo
+				if a.UpstreamRegistry != "" {
+					baseRepo = strings.TrimSuffix(a.UpstreamRegistry, "/") + "/" + repo
+				}
+				imgRef := baseRepo + ":" + ref
+				if strings.HasPrefix(ref, "sha256:") {
+					imgRef = baseRepo + "@" + ref
+				}
+				if _, err := PullImage(r.Context(), st, PullOptions{
+					Ref:       imgRef,
+					Platforms: []string{manifest.DefaultPlatform()},
+					Transport: a.Transport,
+				}); err != nil {
+					http.Error(w, "pull-through oci image failed: "+err.Error(), http.StatusBadGateway)
+					return
+				}
+				if art, err := st.FindByServePath(r.URL.Path); err == nil {
+					w.Header().Set("Docker-Content-Digest", "sha256:"+art.BlobSHA256)
+					server.ServePulledArtifactBlob(w, r, st, art)
+					return
+				}
+			}
+		}
+
+		server.WriteMiss(w, EcosystemName, r.URL.Path)
 	})
 }
 

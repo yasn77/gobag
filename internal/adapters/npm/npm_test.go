@@ -241,3 +241,128 @@ func TestPullServeAndPackageLock(t *testing.T) {
 		t.Fatalf("PullPackage refresh+wrap failed: wrapped=%d err=%v", wrapped, err)
 	}
 }
+
+func TestNPMLivePullThroughAndOfflineReplay(t *testing.T) {
+	var dlV1, dlV2 int
+	var up *httptest.Server
+	up = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/multi-pkg":
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"name":      "multi-pkg",
+				"dist-tags": map[string]string{"latest": "2.0.0"},
+				"versions": map[string]any{
+					"1.0.0": map[string]any{
+						"name":    "multi-pkg",
+						"version": "1.0.0",
+						"dist": map[string]string{
+							"tarball":   up.URL + "/multi-pkg/-/multi-pkg-1.0.0.tgz",
+							"integrity": "sha512-v1",
+						},
+					},
+					"2.0.0": map[string]any{
+						"name":    "multi-pkg",
+						"version": "2.0.0",
+						"dist": map[string]string{
+							"tarball":   up.URL + "/multi-pkg/-/multi-pkg-2.0.0.tgz",
+							"integrity": "sha512-v2",
+						},
+					},
+				},
+			})
+		case "/multi-pkg/-/multi-pkg-1.0.0.tgz":
+			dlV1++
+			_, _ = io.WriteString(w, "tgz-v1")
+		case "/multi-pkg/-/multi-pkg-2.0.0.tgz":
+			dlV2++
+			_, _ = io.WriteString(w, "tgz-v2")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer up.Close()
+
+	st, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = st.Close() }()
+
+	ad := NewAdapter(up.URL)
+	ad.Client = up.Client()
+	tsOn := httptest.NewServer(server.New(st, server.Options{Online: true}, ad).Handler())
+	defer tsOn.Close()
+
+	// 1. Packument rewrites both 1.0.0 and 2.0.0 tarballs without downloading yet
+	resp, err := http.Get(tsOn.URL + "/npm/multi-pkg")
+	if err != nil || resp.StatusCode != http.StatusOK {
+		t.Fatalf("online packument failed: %v %v", resp, err)
+	}
+	var doc map[string]any
+	_ = json.NewDecoder(resp.Body).Decode(&doc)
+	_ = resp.Body.Close()
+	versions := doc["versions"].(map[string]any)
+	tb1 := versions["1.0.0"].(map[string]any)["dist"].(map[string]any)["tarball"].(string)
+	if !strings.HasPrefix(tb1, tsOn.URL+"/npm/multi-pkg/-/") || dlV1 != 0 || dlV2 != 0 {
+		t.Fatalf("expected rewritten tarball with 0 downloads, got tb=%q dl1=%d dl2=%d", tb1, dlV1, dlV2)
+	}
+
+	// 2. Fetch pinned v1 tarball -> pulls & caches in bag
+	r1, err := http.Get(tb1)
+	if err != nil || r1.StatusCode != http.StatusOK || r1.Header.Get("X-Gobag-Cached") != "true" || dlV1 != 1 {
+		t.Fatalf("first npm pull-through failed: resp=%v err=%v dl1=%d", r1, err, dlV1)
+	}
+	_ = r1.Body.Close()
+
+	// 3. Second fetch -> local HIT without touching upstream
+	r1Hit, err := http.Get(tb1)
+	if err != nil || r1Hit.StatusCode != http.StatusOK || r1Hit.Header.Get("X-Gobag-Hit") != "true" || dlV1 != 1 {
+		t.Fatalf("second npm request should hit local cache: resp=%v err=%v dl1=%d", r1Hit, err, dlV1)
+	}
+	_ = r1Hit.Body.Close()
+
+	// 4. Cold npm ci-style direct tarball fetch for v2 (no prior packument) -> pulls & caches!
+	coldAd := NewAdapter(up.URL)
+	coldAd.Client = up.Client()
+	tsCold := httptest.NewServer(server.New(st, server.Options{Online: true}, coldAd).Handler())
+	defer tsCold.Close()
+	r2, err := http.Get(tsCold.URL + "/npm/multi-pkg/-/multi-pkg-2.0.0.tgz")
+	if err != nil || r2.StatusCode != http.StatusOK || dlV2 != 1 {
+		t.Fatalf("cold npm tarball pull-through failed: resp=%v err=%v dl2=%d", r2, err, dlV2)
+	}
+	_ = r2.Body.Close()
+
+	// 5. Shut down upstream and verify offline replay works!
+	up.Close()
+	tsOff := httptest.NewServer(server.New(st, server.Options{Online: false}, NewAdapter(up.URL)).Handler())
+	defer tsOff.Close()
+	offPack, err := http.Get(tsOff.URL + "/npm/multi-pkg")
+	if err != nil || offPack.StatusCode != http.StatusOK {
+		t.Fatalf("offline packument replay failed: %v %v", offPack, err)
+	}
+	_ = offPack.Body.Close()
+	offTb, err := http.Get(tsOff.URL + "/npm/multi-pkg/-/multi-pkg-1.0.0.tgz")
+	if err != nil || offTb.StatusCode != http.StatusOK {
+		t.Fatalf("offline tarball replay failed: %v %v", offTb, err)
+	}
+	_ = offTb.Body.Close()
+
+	// Exercise fallback version inference, missing upstream tarball (502), and fallback to local cache when upstream is down
+	if v := inferVersionFromTarball("lodash", "lodash-4.17.21.tgz"); v != "4.17.21" {
+		t.Fatalf("inferVersionFromTarball = %q", v)
+	}
+	if v := inferVersionFromTarball("lodash", "weird.tgz"); v != "unknown" {
+		t.Fatalf("inferVersionFromTarball(weird) = %q", v)
+	}
+	// Upstream is closed now -> online packument falls back to cached store, missing tarball returns 502!
+	fbPack, err := http.Get(tsOn.URL + "/npm/multi-pkg")
+	if err != nil || fbPack.StatusCode != http.StatusOK {
+		t.Fatalf("online packument fallback to cache failed: %v %v", fbPack, err)
+	}
+	_ = fbPack.Body.Close()
+	badTb, err := http.Get(tsOn.URL + "/npm/missing-pkg/-/missing-pkg-1.0.0.tgz")
+	if err != nil || badTb.StatusCode != http.StatusBadGateway {
+		t.Fatalf("expected 502 for failed pull-through tarball, got %v %v", badTb, err)
+	}
+	_ = badTb.Body.Close()
+}

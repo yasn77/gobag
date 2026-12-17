@@ -28,11 +28,16 @@ import (
 
 func (a *App) newServeCmd() *cobra.Command {
 	var listen, tlsCert, tlsKey string
-	var online bool
+	var offline, noOffline, onlineFlag bool
 	cmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Start the gobag portable registry HTTP server",
+		Long:  "Starts the gobag portable registry HTTP server. Offline mode (--offline) is enabled by default so no upstream requests are ever made onsite. Pass --no-offline to enable live pull-through caching that fetches cache misses from upstream registries and stores them in the bag.",
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			online, err := resolveOnlineMode(cmd, offline, noOffline, onlineFlag)
+			if err != nil {
+				return err
+			}
 			opened, err := a.openBag(!online)
 			if err != nil {
 				return err
@@ -45,10 +50,13 @@ func (a *App) newServeCmd() *cobra.Command {
 				Online:     online,
 				TLSCert:    tlsCert,
 				TLSKey:     tlsKey,
-				OnRequest: func(status int, eco, method, reqPath string, dur time.Duration, hit bool) {
-					if hit {
-						th.PrintSuccess("[%s] %s %s -> %d (%s)", eco, method, reqPath, status, dur.Round(time.Millisecond))
-					} else {
+				OnRequest: func(status int, eco, method, reqPath string, dur time.Duration, hit, cached bool) {
+					switch {
+					case cached:
+						th.PrintInfo("[%s] CACHED %s %s -> %d (%s)", eco, method, reqPath, status, dur.Round(time.Millisecond))
+					case hit:
+						th.PrintSuccess("[%s] HIT %s %s -> %d (%s)", eco, method, reqPath, status, dur.Round(time.Millisecond))
+					default:
 						th.PrintWarn("[%s] MISS %s %s -> %d (%s)", eco, method, reqPath, status, dur.Round(time.Millisecond))
 					}
 				},
@@ -60,7 +68,7 @@ func (a *App) newServeCmd() *cobra.Command {
 			}
 			mode := "offline (strict air-gap)"
 			if online {
-				mode = "online (pull-through)"
+				mode = "pull-through cache (--no-offline)"
 			}
 			th.Header("gobag registry server", fmt.Sprintf("http://%s · %s", addr, mode))
 			th.PrintInfo("Bag: %s", a.BagPath)
@@ -76,7 +84,9 @@ func (a *App) newServeCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&listen, "listen", "127.0.0.1:8080", "Address to listen on")
-	cmd.Flags().BoolVar(&online, "online", false, "Enable pull-through fetching from upstream registries on cache miss")
+	cmd.Flags().BoolVar(&offline, "offline", true, "Serve strictly from the local bag without contacting upstream registries (default)")
+	cmd.Flags().BoolVar(&noOffline, "no-offline", false, "Disable offline mode and pull-through cache misses from upstream into the bag")
+	cmd.Flags().BoolVar(&onlineFlag, "online", false, "Alias for --no-offline (enable live pull-through caching)")
 	cmd.Flags().StringVar(&tlsCert, "tls-cert", "", "Optional TLS certificate PEM path")
 	cmd.Flags().StringVar(&tlsKey, "tls-key", "", "Optional TLS private key PEM path")
 	return cmd

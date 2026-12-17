@@ -41,10 +41,18 @@ Going onsite to a heavily firewalled client network shouldn't stall a project fo
 
 ## Five-Minute Quickstart
 
-### 1. Prepare Online (Before Going Onsite)
+### 1. Prepare Online (Live Pull-Through or Declarative)
+
+`gobag serve` and `gobag run` default to strict `--offline` mode. Pass `--no-offline` whilst online to populate a bag live using your normal tools (`uv`, `pip`, `npm`, `terraform`, `git`, `docker`), or synchronize a declarative `gobag.yaml` for multi-architecture bundles:
 
 ```bash
-# Synchronize lockfiles, packages, GitHub Releases, and URLs for all target platforms
+# Option A: Capture live with regular tools (--no-offline pulls misses from upstream into ./client-a)
+gobag run --no-offline --bag ./client-a -- uv sync --no-cache
+# Or run a persistent pull-through mirror:
+#   gobag serve --no-offline --bag ./client-a --listen 127.0.0.1:8080
+#   eval "$(gobag env --bag ./client-a --addr http://127.0.0.1:8080)" && uv sync --no-cache
+
+# Option B: Synchronize a declarative manifest for all target platforms
 gobag sync -f gobag.yaml --bag ./client-a
 
 # Verify every SHA-256 blob and view deduplicated storage usage
@@ -56,7 +64,7 @@ gobag pack --bag ./client-a -o client-a.gobag.tar.zst
 gobag pack --bag ./client-a --pack-format oci --base ghcr.io/yasn77/gobag:latest --tag client-a-bag:v1 -o client-a.oci.tar
 ```
 
-### 2. Replay Onsite (Completely Air-Gapped)
+### 2. Replay Onsite (Completely Air-Gapped — `--offline` by Default)
 
 ```bash
 # Drop into a pre-wired [gobag] subshell directly against a packed archive (auto-extracts & cleans up!)

@@ -56,7 +56,7 @@ func TestServerEndpointsRangeAndMisses(t *testing.T) {
 	var observed int
 	srv := New(st, Options{
 		ListenAddr: "127.0.0.1:0",
-		OnRequest: func(status int, eco, method, reqPath string, dur time.Duration, hit bool) {
+		OnRequest: func(status int, eco, method, reqPath string, dur time.Duration, hit, cached bool) {
 			observed++
 		},
 	}, stubAdapter{})

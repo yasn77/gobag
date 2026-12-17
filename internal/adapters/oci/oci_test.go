@@ -119,4 +119,43 @@ func TestOCIPullAndServeV2(t *testing.T) {
 	if _, err := PullImage(context.Background(), st, PullOptions{Ref: ":::bad:::"}); err == nil {
 		t.Fatal("expected error for invalid ref")
 	}
+
+	// Live pull-through caching (Online: true) then strictly offline replay (Online: false)
+	stPT, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = stPT.Close() }()
+
+	ptAd := NewAdapter()
+	ptAd.UpstreamRegistry = upHost
+	ptAd.Transport = upReg.Client().Transport
+	tsPT := httptest.NewServer(server.New(stPT, server.Options{Online: true}, ptAd).Handler())
+	defer tsPT.Close()
+	ptHost := strings.TrimPrefix(tsPT.URL, "http://")
+
+	ptRef, err := name.ParseReference(ptHost+"/demo/single:latest", name.Insecure)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := remote.Image(ptRef, remote.WithTransport(tsPT.Client().Transport)); err != nil {
+		t.Fatalf("OCI live pull-through failed: %v", err)
+	}
+
+	// Close upstream and replay strictly offline!
+	upReg.Close()
+	tsOff := httptest.NewServer(server.New(stPT, server.Options{Online: false}, NewAdapter()).Handler())
+	defer tsOff.Close()
+	offHost := strings.TrimPrefix(tsOff.URL, "http://")
+	offRef2, _ := name.ParseReference(offHost+"/demo/single:latest", name.Insecure)
+	if _, err := remote.Image(offRef2, remote.WithTransport(tsOff.Client().Transport)); err != nil {
+		t.Fatalf("OCI offline replay after pull-through failed: %v", err)
+	}
+
+	// Online pull-through failure (upstream closed) returns 502
+	failResp, err := http.Get(tsPT.URL + "/v2/demo/nonexistent/manifests/latest")
+	if err != nil || failResp.StatusCode != http.StatusBadGateway {
+		t.Fatalf("expected 502 for failed OCI pull-through, got %v %v", failResp, err)
+	}
+	_ = failResp.Body.Close()
 }

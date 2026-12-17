@@ -44,7 +44,7 @@ Please complete the following steps:
    - `projects:` pointing to each discovered project directory.
    - Any extra CLI binaries we need onsite under `github_releases:` (e.g. `k9s`, `yq`, `helm`) or `urls:`.
    - Never hardcode secrets or tokens—use `${ENV_VAR}` placeholders only.
-4. Synchronize and verify the bag whilst online:
+4. Populate and verify the bag whilst online (declaratively via `gobag sync`, or live via `gobag run --no-offline -- uv sync --no-cache` / `npm ci --cache "$(mktemp -d)"` when capturing directly from tool execution):
    - `gobag sync -f gobag.yaml --bag ./gobag-bundle`
    - `gobag verify --bag ./gobag-bundle`
    - `gobag size --bag ./gobag-bundle`
