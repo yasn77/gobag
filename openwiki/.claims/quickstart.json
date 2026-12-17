@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:ed91704ce539087a19693cecb7dfb1e8cce7e60be5c26a84e2307d58b1f4d871",
+  "claims": [
+    {
+      "id": "claim_e1a3c33cda5449e6a7672e6c3362f2b4",
+      "statement": "mise.toml pins go, golangci-lint, goreleaser, and hugo-extended with CGO_ENABLED=0 and enforces a minimum 85.0% statement coverage threshold across ./internal/... in the coverage task.",
+      "evidence": [
+        {
+          "resource": "repo://mise.toml#L1-L49",
+          "version": "repo-lines-v1:sha256:85689e8eacb3f711431379cdf9a2f11de83994b7f80e39ecea3402ae2e0f05be:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4MjZiZWEwNWZlNTBhNzNhNjQ1ZDhmYjEyZGMyODJmMjUzNjM0NDMyNjZkOTAxNzM3MmVhZjg4NDU5NDYzNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA3NDVmYTZkMTg5Mzk4MWRhM2IxYjc5MTNiNTA0MTY1NTllMTY5NjZkMWZlNzE0MjY5ZWU3YTUyOTUyNTJmZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2YzNlYjczNmYyYTA1MDZiOGM2ZWMwNTZmYWMzYTg5ZWRkYjY0MjlkMGEwZDU1YWFhYTY0ZmVmNjQ5ZmJkODEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e55dfc2b9013499e956c206932712c82",
+      "statement": "GitHub Actions CI runs on ubicloud-standard-2 runners with top-level permissions: {}, persist-credentials: false, concurrency cancellation, and jdx/mise-action invoking mise run ci, build-all, and docs:build.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/ci.yml#L1-L39",
+          "version": "repo-lines-v1:sha256:966beaa06932c8cbc95d6d1c0c164bd0a3b00efe3d1adb046085830a74cca83f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZTFiMzJmYTA5MDc5YWUyZjAwMDFmZmYwZWNhMjdiNDk4NTk1N2Q0ZWI0ODU3OTI5YjNjZjA1OGZhYWU1NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MDI5Yjc1MGRjMWFlYzhlYzA1ZTY2MmEwNzQ4ZjhlZjdlNjIzYTNiZWVjMDQwODBkMWMwNDNhMzMyYmEwNWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjNjA2YTExNWRlZjdjNDViN2Y2OGExOGQ4YjNmOTYzNzA3YmM1OGQ5YmI0ZTNlZWNlNGQwMzIwODc4MjNjYzEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d4dced968dad41a7ad074d2db6b76070",
+      "statement": "cmd/gobag/main.go delegates directly to internal/cli.NewRootCmd so all CLI commands remain testable with injected output streams.",
+      "evidence": [
+        {
+          "resource": "repo://cmd/gobag/main.go#L1-L16",
+          "version": "repo-lines-v1:sha256:bef93a09f5dab65938d1fe06ca7eed044a2f211a0b1321f1f4b76d5b698450d6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRmMWQwMzZjYmJmM2RmNDZlMjA0NTA3MWUwODIyNDVlY2UyMDRjN2Y1M2VjZjBhNGUwMjJiZmY5YmIyMjhmNDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-17T20:44:32.102Z"
+  }
+}

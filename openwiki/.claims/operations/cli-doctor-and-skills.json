@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:297e8b4a13a62796b6860649395eb30fb5012d885aa96d3e5ee08cec27af2ef5",
+  "claims": [
+    {
+      "id": "claim_0c59b99e78f747bb86827d6c6c78b973",
+      "statement": "The root Cobra command defines global --bag, --format, and --no-color flags and opens packed bag archives transparently via App.openBag, writing extraction progress to stderr so stdout remains clean for eval and JSON pipelines.",
+      "evidence": [
+        {
+          "resource": "repo://internal/cli/root.go#L112-L132",
+          "version": "repo-lines-v1:sha256:e94db9ded8bbbdeb8df1442fb5cce9f99dab8c4f86f0873f100ab74190d9eff9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3NGI2ZGYyY2FhZDY1OTkxY2MwNDRhMmNjZTFjMTgxNDdmZWM2ZmEwYTUxYWNkN2I5MjEyMTQxMjdmMTIyN2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOTY0MDc5YzNjNWM4MTUyMGVmMzNhMmI5ZDJlMTVhMWI4NGQ3MjgwZGI4NTkwZGNkNjU3NDdlM2UwMTJhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkNzI4NTllYTdkZmMwZTljMDMzZGM3NzcyYTBlMjQ2OWNjNjFiYjAzZWJiN2E3Mzg4ZWFkYjE1ZmY5MTdlMDcifQ"
+        },
+        {
+          "resource": "repo://internal/cli/root.go#L57-L60",
+          "version": "repo-lines-v1:sha256:3b1cd784a3d7e4f9e0e4bbc64ba9bf1521a0f5d5b0d5106607c56f4f5946fb8c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmY2M2Y1NDQ5ZjZlZTFhYTE0MTViY2Q0NmFkOTNkZWU4YmQ4YzRlZTU0MDlhNGIxZjg3YzA5NTU0YjcxNzJiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDgwOTAzZjZhMjhjYzA0YmUxZTZiMTk5MmQwMWZlMWVkMDY4MjE0NWFiYTM2YTc4YWE3NjFiZTdiM2Y4YWUyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDliODIwMWRmMjJlMjIxOWRkZGMxOGEyZjEzNjA3MzU4NGM0M2UyNmNjNzU4YWQyZjNiMWIyNjc4ZTVjMGIyMiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_fc24c521593e4c40bb5710d829d65136",
+      "statement": "ui.New automatically detects terminal streams and degrades to plain unstyled output when piped or when NO_COLOR / --no-color is enabled.",
+      "evidence": [
+        {
+          "resource": "repo://internal/ui/ui.go#L41-L103",
+          "version": "repo-lines-v1:sha256:9f5a1839df701590e948c6ba6986fedbce2bf856c74a4ae03535e386be79be8b:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyN2VhYzAxYWViNWVjMTdmNWJjYjdjYjdkZGZkY2Q1NjcwOTNkNmYyMDdhYTUxOWNhNGRkM2Y0Mzc1ZWNlMzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4YjA0ODk3NmRhZGRjYTQzMGJjYzQwZDcwZDYyZDI5NjcwOThmZWEyNzRjYTRmZjQxNTU1Y2Q2MTUzMWEwZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcwNDU3ZWRmZjQ2NmUxMjQ3MmI4Mjc5ZGNkY2JjNWE1YjY4Y2EzYTMwZDFhZDY4MGQ4YjE2MWI5MDRkZjg5ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3NTVjMzZmNDAyOWE2ZDg2NzU2NDYyMzRmMThjYzYxZmQyZTE2ZTI1NmIxMWQwMzFjYTU1OGUzMzcwNmM1ODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_fbdce4a5c7a040afaec5925ae3227403",
+      "statement": "helper.RunDoctor flags a failing network check when HTTP_PROXY or HTTPS_PROXY is configured without NO_PROXY excluding both 127.0.0.1 and localhost.",
+      "evidence": [
+        {
+          "resource": "repo://internal/helper/doctor.go#L101-L130",
+          "version": "repo-lines-v1:sha256:ecfbf77ca0f9a7a8638e1e80b5345359b7928243f3b3f8ae5897e2db2c824b7c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YTU3YTZkZDAwNzcyMTA0ZDM3ZTVlNjExZjgxMjMzOTBmYzY2NDNjNzkyZjhiNWVjNzFlYmVlOTFiZWVlZjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4NmFlYzYyMGMzMTU0MjlhNGMyMDE0ZmRkNDE4MDEwYzU1NTQ2ZjQ0N2M2NTM0MjYyYWY2YzFhMjBhNTBkOTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE3N2IyYTgwMTE4OGU4ZDg5YjY5YjJlYjhiODgxYTQ5YzA0N2U4ZjYzMzhhNTJjMmRhMGRkZTI0YWEwNjNkZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjNWEyM2FiMTI0ZWI3OTY5ZGQ1Y2UxYmEyNzNmNzMxMjg5YTBiODQ5ZWE1YzY0MjU4YmQ5ZmE1Y2Q0NjBlM2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_333f474f587b4649afe917c8246879bf",
+      "statement": "internal/skills embeds SKILL.md via go:embed with a binary version marker and SHA-256 comparison so skills update only refreshes out-of-date installations.",
+      "evidence": [
+        {
+          "resource": "repo://internal/skills/skills.go#L118-L162",
+          "version": "repo-lines-v1:sha256:8805eafc565655da22aa4e2178b3a21048e2abc566674d4298bd08edbe23b7f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjYTA1MDY0MjE0YjlkOWY4YzM2Yzk4ZDMxZjdmYjU2ZjRjMTJjYzE1OTQyZjNiNDcxMmRhMDNiNjBkNDE3YzgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliZjE3ZWEzMTI1ZmE2NTJjZmQyNWRjNTFiMGJhZmY3NzRjMDAwYWI1OGVmODdhY2ZkZjkxODJhNjk0MmNjYzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyY2U0ODRkZDBhYWFkMjM2N2M2NGI3NzMxY2JiNDk4MDMzMWIwNzdiYjFjZjc3YTMyZTkwNWU4YTQ5NWU4M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyZTQwZDBkOGJjMTc1ZmI5MDI0MDBiMGRjNDRmOGYyMTFiYTYwNzEzZDNkNWU5YzhlM2YzMjEyNTM2NWRiMzUifQ"
+        },
+        {
+          "resource": "repo://internal/skills/skills.go#L13-L45",
+          "version": "repo-lines-v1:sha256:8fda0a44762b02bad63f037a8147da97712bab6bacc3df5070e70941733fb666:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkNzA4MzZlYTcwMmZkYjFiOGViMjA0ZmNhYWRlM2E4MWE1MDcyY2M0NDk2ODY5Mjk3NGNkMmVjNTgxZWQ4NmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4ODQwMzcwNDMzYzFmNDEzYTQ3M2Q3MjczZmEzMzUyYTBjNjIxMWZjNjdlOTljZWVmOWRmNWIxNjhhNjk0NjQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_0a7d8be0fe2e490eb8901732d525b76a",
+      "statement": "helper.BuildToolEnv wires uv, pip, npm (with NPM_CONFIG_REPLACE_REGISTRY_HOST=always), Terraform, Helm, localhost-safe NO_PROXY, and host-scoped GIT_CONFIG_* insteadOf rules strictly for Git hosts mirrored in the bag.",
+      "evidence": [
+        {
+          "resource": "repo://internal/helper/env.go#L35-L157",
+          "version": "repo-lines-v1:sha256:f3b060d01923f13e2e32a201de9222854de99d4e3c40e196531043aab45fe654:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIzLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJmZjRjZjkyZDlkM2UwYTBjYTE5NjRlNTJiODAzZmIwYjQxOTllMWJkMzc2YmMzNDg3YjRhNjlkM2NhOWQ2MTk0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkYjU0YmQwYTAxZjg5YjA5MTE3MTQxZDQ5NjE3YTIzODgzMDQxMWM3MmMxZjlkMGE1YmI4NGI2NjA3Zjc4NWE2IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MjA4M2Q1NTE1MWFmN2RjZjgyNjJkZWQ2YTU2YWUyZTc3ZDA3ODFlNDYyNTk0YjUzN2EwNmUyMWEzNDU4NzVjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIwZDY3YzhiN2E3OGUxYTUyNmIwM2ZiNTg0NDA3M2FlMjQwMTRlMDQ5ODQzOWNkYzFkNTZkZTM2MTMzMmRkOTBiIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b50ad38719447499f48cf576ebc3c99",
+      "statement": "gobag run starts an ephemeral local registry against a directory or transparently extracted archive, exports local Terraform providers to a temporary filesystem_mirror, runs either a command or an interactive subshell, and cleans up all temporary resources on exit.",
+      "evidence": [
+        {
+          "resource": "repo://internal/cli/helper_cmds.go#L102-L170",
+          "version": "repo-lines-v1:sha256:6089d7c91f55fa8e70d3eecdd9dc7c8eb8acda3e25e279a306a589ad6574f0fa:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmNWJmYTBmZjMyZTQ5NDA3MDZlMGQ2ZjcwNzExMjYyYjdhYzkzNjI0OTM3YTdjMDE1YzVhYWUxMmYwZWExMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1MTQ0NDU3Y2ZjMDdiMTRlZGRjMjA3ZWQzN2E5OGQyNTgyMWMyMjNlMmJlMGVhOWNkZTAwZDU3MDFlNTIxZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0ZWEyOTU0NDZiNmZhYjVlNDM0M2RkYTI1NGI2MmQ0ZDVjNzk5NmMwNmRmNjJjMzg5OTU1MWUwM2MwMDRlZjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxOWJhOTE4MGIzMzY1YWU3ZGVhYWVhYzNkOTNlOTI0Mjk4ZjIzYTIyNWM2ODU5YzFjNDViMjdjOTM2MzQzZTAifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-17T20:24:27.007Z"
+  }
+}

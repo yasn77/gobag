@@ -1,0 +1,53 @@
+version: 2
+
+project_name: gobag
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: gobag
+    main: ./cmd/gobag
+    binary: gobag
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/yasn77/gobag/internal/version.Version={{ .Version }}
+      - -X github.com/yasn77/gobag/internal/version.Commit={{ .ShortCommit }}
+      - -X github.com/yasn77/gobag/internal/version.Date={{ .Date }}
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  github:
+    owner: yasn77
+    name: gobag
+  mode: append

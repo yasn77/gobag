@@ -32,3 +32,10 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Build & docs outputs
+bin/
+dist/
+docs/public/
+docs/resources/_gen/
+docs/.hugo_build.lock

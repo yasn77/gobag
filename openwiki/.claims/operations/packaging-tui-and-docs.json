@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:5a5fdb2b84e58aa53d96d2591943e6f9d0791b70c11240e4e5ea410b50601137",
+  "claims": [
+    {
+      "id": "claim_551a357f9c0b4543838dbe64344608be",
+      "statement": "internal/tui provides a three-tab Bubble Tea explorer (Packages, Storage, Misses) preceded by an animated fade-in/fade-out half-block Go Gopher splash screen (skippable via any keypress or --no-splash) with live search, filtering, verification, confirmed deletion, GC, and read-only archive guards.",
+      "evidence": [
+        {
+          "resource": "repo://internal/tui/splash.go#L1-L150",
+          "version": "repo-lines-v1:sha256:3bb6752e9346652f30664e3e5a36c4630c62155ef1ac49ff81e09e731f961db2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJlMWU4MzIyYzhhMTI5MzBiM2I0OTJiM2YxYWQzZGViNmE0ZDNlNDZmMDhlZmUyY2ZmYjBiOWM4NWZmNWY5MmJlIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJiNzEwMGY5ZTkwZGQxMjE0MGMwYmJkMmJkYzM1ZWM3NzAyODU3M2QzMGFiN2NiYmQ0MTg3ZTUyZjNmYzkxODM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MCwicHJlY2VkaW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiN2U1ZmQ1MzMwZWZlYzhkMTI0NWNkNDkxZWYxYmFlOTcwNzg2ZGJhNjBhYzMzMjA1Nzg4N2JhZDlkZjJkMmM2In0"
+        },
+        {
+          "resource": "repo://internal/tui/tui.go#L53-L250",
+          "version": "repo-lines-v1:sha256:14c56e541fe18ad3518faaabc63bc195b7dba93b642b2577dcffed8246c738a2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTk4LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIxZmJmZDBkNGU5ZWIwY2RiNjc1ZjlkMzdjNmY0NGRjMDlkNWZmMTQ1MzBlMGVmMzY5YTI3NDdhOWJmMTY1OWNkIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI1YjZmOTQxNjE1OWRhOTYwNmExMzQxNzc0NGZlYWY2MDMyZjcyZTEwNTE3MzAwMzU1ZTlkMzc0NmY4NTc3YjBlIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiIzYWRiOTNjYTBjNGMwYmZmNjc3NTAzNDdiNWJhNTc2M2M5NTY3NzQwODJmNDAzYWFiMDA3NjUyMzM4MjlhNGQxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiMDcwZDBlNTcyMDcyYTQ2YzNjNWU4NzNlNWRkOGQ0MDc4ODNlNGY1NTliMmY0MGE5OGQ1ZDgzNGNjZjY0M2RlIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_ac9f509d615e4636aff182729dc74147",
+      "statement": "pack.BuildOCI constructs runnable OCI container images purely in Go via go-containerregistry without a Docker daemon, layering /bag and setting Entrypoint [\"/gobag\"] and Cmd [\"serve\", \"--bag\", \"/bag\", \"--listen\", \":8080\"].",
+      "evidence": [
+        {
+          "resource": "repo://internal/pack/oci.go#L35-L158",
+          "version": "repo-lines-v1:sha256:694319efb4f18d09de9b846185d2bb59eff8043307e7f336033f92d9228672c2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTI0LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIwMWJhNDcxOWM4MGI2ZmU5MTFiMDkxYTdjMDUxMjRiNjRlZWVjZTk2NGUwOWMwNThlZjhmOTgwNWRhY2E1NDZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3OTBmMzY5MzkwMTg4MmQ5ODczNWU2NWJiYTQyOTI5NGRjZjU3MjBlZTlhMTM4N2U1ZTkyMDA5OWQ2NzEwMjkyIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJiODlhNzRkYTljYWJkNWZmYTJhYWEzNWQ5MWJiMzhiYTI1MWMzMjAxZGUwN2ZmZmQzNDc1YTJlNzkwZDVhYTAzIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_17a3458928e7461cb196ef91f8a16761",
+      "statement": "The multi-stage Dockerfile builds a static CGO_ENABLED=0 binary into gcr.io/distroless/static-debian12:nonroot exposing port 8080 and defaulting to offline serve against /bag.",
+      "evidence": [
+        {
+          "resource": "repo://Dockerfile#L1-L27",
+          "version": "repo-lines-v1:sha256:bb9aec842464a62d8e7e9c5f5672b124eda57017dc8c1ac55e668eaa4f7bccc9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjQ4YmQ3NThhMDRiMjU4MGM2MDIxYTg2ZGZiY2UyMTFmMDE1YTFkZDVjYzRmMzljMTNiNmVjZmUxNTcyOTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwYTc5ZTVkMDZjZjY1NTc5YzkwZDk4NTkyMDhhM2E0NTljYmY0MDI0NDY0ZjIxNjZkMTc2NTc4MjJjOTFjY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3Mzg0MTcxNTFhYzRlMGRjMTg2NDJiMWZmNmQ4ZDNiMmVhMmNhNDk4OTZiYmNhOTA1NGZjN2QzYjgyNjkwNjgifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_6fc2c637bc124ee884aacc41922bebe1",
+      "statement": "Automated SemVer releases use hardened least-privilege GitHub Actions workflows (permissions: {}, job timeouts, persist-credentials: false) running Release Please on main and GoReleaser via mise run release plus multi-arch GHCR OCI publishing on Ubicloud runners.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L1-L78",
+          "version": "repo-lines-v1:sha256:06fb0cc83f135dc5973380401356e4dd89545923d958d527a65f777f8370afd8:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEyZWVmOTAzMGQwYzcwMjkwMTBjNDYzNTY4OWY1ODMyOGQxMDllNmE4NWVkMWE5MjQ1YjIwZjM5NTViN2RiMzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg3ZmYwZDIxYjYzOGE5NTk3NDc4ZTYxNjQ2YTViYTJiZTg3ODAxMWEwMDIyOTA2Zjk0NGYwZjk4MmY2Y2ZlZjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMwMzhjNDkxZGI2YmU0OGRmYjEyMmRkODc5YTVmZWZlNjQxMWUzMDkzMzBlZDY3NGE4ODlmYTY3NTBiZGMzNzgifQ"
+        },
+        {
+          "resource": "repo://.goreleaser.yaml#L1-L45",
+          "version": "repo-lines-v1:sha256:5e39058dfdb3927ee5ce3094cdb3b3dbb35fd91ede54b74b91553220d83f899c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTBkMWFmZDZlOTYwMzZiNzc2YWIyMDY4NGRhMzVmMDc1YzUwZDZmM2MwZmQ1OTlkZGM4MjE4ZWJiZGZiNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2ZjYwYjRlMzk1NTA2Y2ZiMGNmZGU1YWI3NjkxNjNkYWE1N2RiY2ViMzYyMWEyODkyZDRlOTQzNzAzYjJlMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNGZlZGUzNjIwMzM4YjlmMjYyMTQwOGY4MzE1YjBkYzExMWVkZjQxZTQxYjBjOGNkYWY3NWYyZmI1ODNmMTcifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_9d42ee7b05514190b94b363261abf077",
+      "statement": "User documentation is built with Hugo Extended and the Lotus Docs Hugo module via mise run docs:build and deployed to GitHub Pages from a least-privilege .github/workflows/docs.yml workflow.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/docs.yml#L1-L55",
+          "version": "repo-lines-v1:sha256:95d651a1b778edeb35104dd5f43527ac6cbe43a858df7c45dc08e3063bb7c256:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmZjMxMmY5ZDBkN2I4NzhlODNlYzIyOWZmNjdkNDIzNDhkMjU1NjBlZjY2MTk0OGIwNGQ2NjQwY2EwMzBhMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OTk5MTEwM2Y2YmE4ODhlM2RlNzY1MWM1YTMwNWM3N2U1NTQ3Njc3M2FiYTgzOTU5MWVjYzViZDBmMmFiMWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZjRiM2Y3MGU3MzE4ODM2NjE0ODQ4NmE2NmVjM2QxZDJlODQ2ZjMxYWI3ZmM1NDc2MGEyYmVkNzMxMjQxZGQifQ"
+        },
+        {
+          "resource": "repo://docs/hugo.toml#L1-L25",
+          "version": "repo-lines-v1:sha256:2b749f3870e75feae57ddb597b7d30e06417cedb9a5dd9978f2d7a29ba7b2d18:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxOWY5MTYyMDRhMWQyM2Y1MThhNDc2ZDM5ZjA0NjhlNzRjM2I1MjliMTRhODY4MzllZDg3Y2VmMzBmMmMzZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImViOTY2OGY3MGY4Y2M2YTFlNjY0NTRjMzBlYmQxNjYwMmY4OGM5NDFhMzYwODBhNzMyMTI3OTM2NjFiZDYyY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1ZmUwMDgxNjMwODUxOGM0MTZlMGU5ZjhlZTIyMjVkMjE3M2E0YTQzNzVmZmRlNjUxY2RhNmJiZjc0Njk5MzYifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_c5f9014bee6c4e8092586ab41a9d70c2",
+      "statement": "renovate.json configures Mend Renovate with semantic commits, pinned GitHub Action digests, gomodTidy, mise tool tracking, and grouped dependency update rules across Go, Actions, mise, and Hugo modules.",
+      "evidence": [
+        {
+          "resource": "repo://renovate.json#L1-L40",
+          "version": "repo-lines-v1:sha256:9de909c24b7e8971e1c04ac4b547596e5b484f79ba4d7ac85648c4ed1f9d0c54:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ZmIwOGZkYTFhY2I5NTdiNjExNmJkMzc4MTFhMWZlNDFhMDE2MTFjMDYzMWVkYmY3ODZkNjg4OWEyN2E1NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwN2FkZWM4MzU2OWRmNWQ3NWYzMzg4MjBiNWZmODBjMzEyYjJkZjYwYzA5NDI5MzljNTE0ZmEyNWVhM2JhYjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwMGY0NTgzZmJmODNlNDIyYzA0ZjViZGJlNmQ2M2FkODUxNjMyN2ZkODBhMzc1NDBkMmM0ZjZhMDJlMzM4NDcifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-17T20:44:32.102Z"
+  }
+}

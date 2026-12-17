@@ -1,0 +1,107 @@
+[tools]
+go = "1.26"
+golangci-lint = "2.16"
+goreleaser = "2.9"
+hugo-extended = "0.147"
+
+[env]
+CGO_ENABLED = "0"
+GOBAG_COVERAGE_MIN = "85.0"
+
+[tasks.fmt]
+description = "Format all Go source files"
+run = "gofmt -s -w ."
+
+[tasks.fmt-check]
+description = "Verify Go source files are properly formatted"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+unformatted=$(gofmt -s -l .)
+if [ -n "$unformatted" ]; then
+  echo "Unformatted files:"
+  echo "$unformatted"
+  exit 1
+fi
+"""
+
+[tasks.tidy]
+description = "Tidy Go module dependencies"
+run = "go mod tidy"
+
+[tasks.lint]
+description = "Run golangci-lint static analysis"
+run = "golangci-lint run ./..."
+
+[tasks.test]
+description = "Run unit tests with race detector disabled (CGO_ENABLED=0)"
+run = "go test -count=1 ./..."
+
+[tasks.coverage]
+description = "Run tests and enforce minimum code coverage threshold (>=85%)"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+MIN="${GOBAG_COVERAGE_MIN:-85.0}"
+go test -count=1 -covermode=atomic -coverprofile=coverage.out ./internal/...
+go tool cover -func=coverage.out
+TOTAL=$(go tool cover -func=coverage.out | awk '/^total:/ {gsub(/%/, "", $3); print $3}')
+echo "Total internal coverage: ${TOTAL}% (minimum required: ${MIN}%)"
+awk -v total="$TOTAL" -v min="$MIN" 'BEGIN { if (total + 0 < min + 0) exit 1 }'
+"""
+
+[tasks.build]
+description = "Build the gobag static binary"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+VERSION="${VERSION:-dev}"
+COMMIT="${COMMIT:-$(git rev-parse --short HEAD 2>/dev/null || echo none)}"
+DATE="${DATE:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
+mkdir -p bin
+go build -trimpath \
+  -ldflags "-s -w -X github.com/yasn77/gobag/internal/version.Version=${VERSION} -X github.com/yasn77/gobag/internal/version.Commit=${COMMIT} -X github.com/yasn77/gobag/internal/version.Date=${DATE}" \
+  -o bin/gobag ./cmd/gobag
+"""
+
+[tasks.build-all]
+description = "Cross-compile gobag for Linux, macOS, and Windows"
+run = """
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p dist/cross
+for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+  os="${target%/*}"
+  arch="${target#*/}"
+  ext=""
+  if [ "$os" = "windows" ]; then ext=".exe"; fi
+  echo "Building ${os}/${arch}..."
+  GOOS="$os" GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -o "dist/cross/gobag_${os}_${arch}${ext}" ./cmd/gobag
+done
+"""
+
+[tasks.docker]
+description = "Build local OCI image via Dockerfile"
+run = "docker build -t gobag:dev ."
+
+[tasks.release]
+description = "Run GoReleaser for tagged release"
+run = "goreleaser release --clean"
+
+[tasks.release-snapshot]
+description = "Test GoReleaser snapshot build locally"
+run = "goreleaser release --snapshot --clean"
+
+[tasks."docs:serve"]
+description = "Run Hugo Lotus Docs development server"
+dir = "docs"
+run = "hugo server --buildDrafts --disableFastRender"
+
+[tasks."docs:build"]
+description = "Build Hugo Lotus Docs static site"
+dir = "docs"
+run = "rm -rf public && hugo --minify"
+
+[tasks.ci]
+description = "Run full CI verification pipeline"
+depends = ["fmt-check", "lint", "coverage", "build"]

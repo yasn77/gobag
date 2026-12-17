@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:23fe55d517578b3ad2950141213f60c0dd446bf5c3c882df19ed4bc81666d8d4",
+  "claims": [
+    {
+      "id": "claim_7c25608c2cb64701bd7f5ab64bcc99dd",
+      "statement": "Every mounted registry adapter is wrapped to record HTTP 404 and 503 responses into the bag's misses table, and unknown top-level routes are similarly logged as misses.",
+      "evidence": [
+        {
+          "resource": "repo://internal/server/server.go#L113-L127",
+          "version": "repo-lines-v1:sha256:c994866cc0ae680a1fcfa9608b099e02a0ab549a81a10be3e20f25ba0cad0086:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4NDNmZmE5ODVmMmUwMDU5MDBmNzA1NmVmNmE5YjgzZWRmYjNkN2I3N2ViMmNkZDAxNTViZDQyY2E4MmUyNjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlmMTYxMDYyNWZmZGY3M2RiMWM3ZmM4MjUwMWNmMDY2OTk0ZmU3Zjg2OWMyMGM0NmUyMGFjOTMxNTFlMzY2YzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxZmEwMDQ0NGQzODNlZjIyMjc4MmMyMzc1MDlmNDA2MTUxYmQwZDFiMzhjMDQ5NzAzMTUxMWRjOTNiM2ExNGEifQ"
+        },
+        {
+          "resource": "repo://internal/server/server.go#L161-L167",
+          "version": "repo-lines-v1:sha256:53eb25bf1d667509f746e712994cd07a4e8c53f57ae896f29628a352ec9ff8bc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTkwMTRkNTI3YmQ5MWMwZTBkZmQzZTIzY2MxNzEzZWU4YTlmMzgyYTA1MzNiMTFlYjliM2ZhYmJkZGI1NzFmYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjA5NmY2MDVlODFiNzY2YTNjYTU0OTE0YzA1NzQ0MWI1YTlhZmQxMjRkYWQ0NzlmYzFjMTc5OTU1NTAxOTA4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZlNmVlYjJiZmM2YWNmNTliZmVjMzExOGE3YmE0MmM0ZWY2MjQ3MDYwMDg4MmNlOTg3NzM5YTE1NTEyYjAwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTM2YjAyNWE5MGYxMjczOWRiNjU1ZDgwYmJiMjU5MzNhMWZjMzYzZDU2YjA2OThlOTUxZGRiOWNjYzQ4M2NmNyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2df904afe3c54f86b4b726e562fc3860",
+      "statement": "ServeArtifactBlob streams CAS blobs via http.ServeContent with SHA-256 ETag and full HTTP Range support without buffering file contents into memory.",
+      "evidence": [
+        {
+          "resource": "repo://internal/server/server.go#L180-L203",
+          "version": "repo-lines-v1:sha256:1afc3fa80bbdf31f9fb3492336041787924ee7a88efe09cd553540055e2d149d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkOGNkNDQ3MmI5NWRkZDIwOTA0NDFhMTNmYjRiNWUyZTVkY2FjNDhlNThkZTA1MmYwOTEzYTI4MjRiMDQyM2IiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdkM2NkZmE5Y2JhMWQ0ZDVhMDg3OWEyODA4MDY1MmYzNTRjMjljMDIzM2Q5NjRlYWYwZDdkMjk3YjMyYTg1MzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM4OWIyNzA2NmI4N2IwNDY1NzhiNDA2OTE2Njg2ZDAyYWRiNjFiNWRlMzQ4ZTIwMjU4ZjliNmU2YzA5Y2JlYzkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_2299dc4ffd94497689570b1f50f45b33",
+      "statement": "Manifest parsing resolves relative lockfile paths against the manifest directory and auto-discovers uv.lock, package-lock.json, .terraform.lock.hcl, and Chart.lock inside declared project directories.",
+      "evidence": [
+        {
+          "resource": "repo://internal/manifest/manifest.go#L155-L195",
+          "version": "repo-lines-v1:sha256:df4a97e3e1b556b5800b6c9412c35d5d296e417c331dacfd1ee33b74e3d83517:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJhNmMyMzE5MjNiZTI2N2IyNWUwOTBkNTg0NTUyYmMyNzgyOWE2NzM5ODIzNjEzMzZjM2Y1Y2RmNGU1NjFlYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3YWQ4MjNhNGUwZDI2NTJjZGI0NzUzZjFiZDVjN2ZjMDYzN2UyNTViOTdmZTRiOTdiNzY1ODQwOWYzNjRkNDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgwMDUyM2Q3Y2I0NWVlM2JkNzVlNmU4ODljNzIxMjkyZmNmZWYxNzI4M2FkYjM3ZDdmZjc3MjliMWMxMzlhYzIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4603c37e819747fcac5be9eb08252042",
+      "statement": "The GitHub Releases puller resolves latest or pinned tags via the GitHub API (honouring GOBAG_GITHUB_API_URL and GITHUB_TOKEN), filters assets by normalized platform and glob patterns, and verifies downloaded blobs against published checksum files when present.",
+      "evidence": [
+        {
+          "resource": "repo://internal/adapters/releases/releases.go#L179-L315",
+          "version": "repo-lines-v1:sha256:f7e3d429b1fef9b05303adc1e7999bfa9f43cedde5a15738de49a24ebe8a216a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTM3LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyODNkZGQ2NzhjYjFkNWU4YzMwODk4MTdkNDI0YzdkYjdiY2NhYjlkODE2NTQ3NTQ4N2IyOTQyNDY5YjVhYTZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3YzQ5MzFiYzk4NzFiZjFjNzhmNjNhMDNkMjZlYjM5NmFkZWY1OWYzMTJiYjlmYTM5YjcwMGRiNGEwODc2OGM5IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5MGUzOGE4ZmQ3ZjY5NmI0YzI4MzRmOTNlODY0OWQxODM3MjZkZjgzODMzZTAzNTM5NTFiYjQwYTAyZmRmM2NmIn0"
+        }
+      ]
+    },
+    {
+      "id": "claim_0fdea5e135fe4b38a1e80b57d7629d07",
+      "statement": "The direct URL puller expands environment variable headers only at request time without persisting secrets to bag metadata, verifies optional SHA-256 checksums, and serves artefacts under both /raw/ and /files/ aliases.",
+      "evidence": [
+        {
+          "resource": "repo://internal/adapters/raw/raw.go#L88-L176",
+          "version": "repo-lines-v1:sha256:5aac2ba5bbff8bb10a7489ee5ac8879a781bfee8b5830497f19183c232b6397e:eyJzZWxlY3RlZExpbmVDb3VudCI6ODksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlYWVlZGQ4NDdlMGY1YTk4Y2I3OTE0MzFmN2RjYjE3ODNiYWNhYThmOGJhODMwZTNmOWM2MzZhMDk2NjhhMWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNDcxZTAxNDJiODc5MWJmZWJmZGFkYjBjMjVkZWFhYWZhZThjYTJlMjE1NmVhYzFjOTE2ZTk4ZGMwMzYxMzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRhMDg1MmU2YWQ5M2U1NGU2YWNjMjkxYzY5MDVhZmI3Mzk4MzE3MGQ5YjA2OTcxZWQwNjUyOTZjOTViYTE3YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM3NjE2YTM4NGY5ZDc1MjkwODkzOTZmZWRkZGZhYWJjY2MzZTk2Yjk4ZmZkMmRiNGQ0MTYxZTA2YWFjNWQyN2EifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-17T20:24:27.007Z"
+  }
+}

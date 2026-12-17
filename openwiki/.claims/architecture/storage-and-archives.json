@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1a11bfe68dde242018aa8b60554e8262f90853ac95bc190ad5ef9498e672cd65",
+  "claims": [
+    {
+      "id": "claim_d5d9be11e69f46f6a4c2bffe8856296f",
+      "statement": "store.Open initializes a pure-Go modernc.org/sqlite WAL database with single-writer serialization and checkpoints WAL on Close so bag directories remain self-contained when packed or copied.",
+      "evidence": [
+        {
+          "resource": "repo://internal/store/store.go#L127-L176",
+          "version": "repo-lines-v1:sha256:df4df3da0f67b30dc846b84c63e8f9b43fbbb04541ec72696adffaae4989e4f6:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ZjFkOWQ1YmZiZmJiOGFmNzA0YjFiM2ExYmEyNTU1NjdmNDUwN2UzM2I2NDU0NDZhODY5OWY5N2Y2ODg0MTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4ZjgxMTcwZDExODJiOGNkZWI0YWJhMmI0Yjc1ZjdmNGVmMTM1ZjJlZDgwNGM4NzQ0NjAxM2U0NzIxY2Q3MjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NzRiMDdhMTE4YTljMDhkZGY0NTRhNmVhMjRmMjM0NDM1NDczM2MzNjgyYTExZGFiYmRhOWU1NWM0NjYzNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiMzgwN2I0NWU2Y2U3NmE2NWUxY2U4ODUzZjU5ODNiZWNhNGJkNWNmMGUxNTg5YTdkNGUzNWZkZWM3MmZhMTIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_056f2b839cb8496ab89c611148e3bead",
+      "statement": "PutBlob streams content to a temporary file under blobs/tmp, computes its SHA-256 digest, and atomically renames it into blobs/sha256/<prefix>/<digest> whilst discarding duplicates already present in CAS.",
+      "evidence": [
+        {
+          "resource": "repo://internal/store/store.go#L269-L310",
+          "version": "repo-lines-v1:sha256:43f2d563af2d3fb69d6ed1ab03f56c5b96b74bcce3569b9d1fd5d24bd0e66bf6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5ZTdkYTlhMWEwZDg1OTg0NTVlYTVmNzRmOGEzZDlkMzliOWY3YmY2YjhkODg2OTdkOGE0N2Q4NWE5ZWUwZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiYjQyNDJlYzE3MTk0YzhiNmZiMTRkNmM1NjdjMjkxOTkxMjQzOWZlMDQ2YWNmOGNhYTVlZWI5YjAwNDg5NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjZmJlMWM4MWI3ODQzZWYwNDYyMDBmYjI2ODUyZjNjMDdkMTU0YmJlYzZmN2ViZWE1NDkxZDI1ZDczOWJkNDkifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_16fe27005ff044d080aa9c8b853a9eb9",
+      "statement": "Store.Delete removes matching artefact rows and immediately runs GC to delete unreferenced CAS blobs and vacuum SQLite.",
+      "evidence": [
+        {
+          "resource": "repo://internal/store/store.go#L486-L566",
+          "version": "repo-lines-v1:sha256:e470e3b7d8b33e92aa150a0df843019a46a6e3b4060a388bab59c1492d296445:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVlODFlODViY2NjMTM3M2JjNDM2NGQzNjIyNDI2ZDlhMDM2MWMxNjc0NjJkM2EwNTUzMzZhMTc1MTQ5NDkxYWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5OTA2NTBiOGU1ODE2NzY0Y2ZkMTRiNGE1ZDE5MDM0ZWRmOGEwNmE3M2JmNjc0YmI3ZmNhMTM1YjRiZGJmZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyZmMwYzQ2NDc1ZjdkZGUzYjFiOWU5MGE3MTFkNGM0ODQ2NjRhYTdlMGU5NGMzOTYzMTUwYjFjYzcyZTMzZGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_8a760301c2874668a458126dbfe01b6d",
+      "statement": "archive.OpenBag transparently extracts packed tarball and .oci.tar archives into a temporary directory for read-only access, deletes that directory on Close, and refuses mutating opens on packed archives.",
+      "evidence": [
+        {
+          "resource": "repo://internal/archive/archive.go#L395-L450",
+          "version": "repo-lines-v1:sha256:9390e1f2fe002478d3f52a3753ac7dbd9f42d79358be4123744f61349a6478d5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYzZTQ2ZTVjYjdjOWVkMjczOWRlOTk3N2EwNTBhY2VmMGM3YWE5NzgzYWM2M2YyNGFmNjFkM2Q1YzY3MzFmMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5NzQzY2JjMzRhM2NjNTdmZWYwMzRlZmNhNzUyNTc1ZmU5MWIxZDAxYWEzMzc2YWQ4M2MyOTQ5YmI1NDdhODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://internal/archive/archive.go#L82-L145",
+          "version": "repo-lines-v1:sha256:3c652c7dbfe8c1a6a6572ff48156d4683e3a69617be50a5f7fec8efb3ae2fb5d:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZDE1YmY4YWVkMDdlNzgwZTg2MTdmODg0MWY4MTViMDRmYWE1MmMzNzQ3Mjg0NWE0YWQxYWY5NjVmYmE0MjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZDc5N2JlMDM2MGNiMThjNTgxMjdkOTgyOTYwMGQ4ZmRlYzUzZDM2NDNiNTk3YjczM2Y1Zjg5MDQ4ZjUzZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyMWU1ZWQwM2Q2MGJkMjQxMmU0MzM2MWQxYTYwMWJiYTliZTg5YmNiMmRiZjA4ODA1OGEzZGI4NzIzODFhYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJlYWM5ZjUzNGFhNThlMzYxZDkzYmMxYzNmMTUwZjdmNGUzNTVkOTMxNTFhYWYwZjBmMDRhMDBiNGI3MGRjZjAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_e9bfe49c597c4c178456e083b86e07f9",
+      "statement": "UnpackTarball validates every tar entry path against the cleaned destination prefix to reject zip-slip path traversal entries.",
+      "evidence": [
+        {
+          "resource": "repo://internal/archive/archive.go#L330-L370",
+          "version": "repo-lines-v1:sha256:9dd784596db84f5319f8d2263547907b7e6ec9aab4a6fc51ce6df475f3fb59ea:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ODA2ZjE1NWM1YWMxYWUyNzIyY2EwNmYyYWM5Y2FkY2I4ODFiOTEyM2NiNjI0YTNjMTA0NzViNDQ0OWRjMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzNTExZjVkZDk2ODI1ZTJmYTZiYTIyY2U5ZWMwYTY3ZGE2Y2FiYTdhMTIzOTgzMTcwODA0ZDQ3ZTAyZWZjNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRiODRiNjJmZTIyMmU4NmYyMWZkZTg2OTllOGY3ZjlkMTQyMGIwMTNhZTFlOGJlMzYyYmM4NmIwMzNkNjQ3MDEifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.9.0",
+    "at": "2026-12-17T20:24:27.007Z"
+  }
+}
