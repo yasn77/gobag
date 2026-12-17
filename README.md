@@ -16,7 +16,7 @@
 [![Platforms](https://img.shields.io/badge/OS-Linux%20%7C%20macOS%20%7C%20Windows-4F5D75)](https://github.com/yasn77/gobag/releases)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-BF4520)](./LICENSE)
 
-[Documentation](https://yasn77.github.io/gobag/) · [Quickstart](#-five-minute-quickstart) · [Supported Ecosystems](#-supported-ecosystems) · [Declarative Manifest](#-declarative-manifest-gobagyaml) · [AI Agent Setup](#-ai-agent-integration)
+[Documentation](https://yasn77.github.io/gobag/) · [Quickstart](#-five-minute-quickstart) · [Supported Ecosystems](https://yasn77.github.io/gobag/docs/ecosystems/) · [Mixed-Package Playbooks](https://yasn77.github.io/gobag/docs/examples/) · [Declarative Manifest](#-declarative-manifest-gobagyaml) · [AI Agent Setup](#-ai-agent-integration)
 
 </div>
 
