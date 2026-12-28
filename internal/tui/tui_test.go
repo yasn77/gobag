@@ -4,17 +4,17 @@ import (
 	"strings"
 	"testing"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/yasn77/gobag/internal/store"
 )
 
 func sendKey(m Model, k string) Model {
-	next, _ := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(k)})
+	next, _ := m.Update(tea.KeyPressMsg{Code: []rune(k)[0], Text: k})
 	return next.(Model)
 }
 
-func sendSpecial(m Model, kt tea.KeyType) Model {
-	next, _ := m.Update(tea.KeyMsg{Type: kt})
+func sendSpecial(m Model, kt rune) Model {
+	next, _ := m.Update(tea.KeyPressMsg{Code: kt})
 	return next.(Model)
 }
 
@@ -38,7 +38,7 @@ func TestTUINavigationSearchFilterDeleteVerify(t *testing.T) {
 	res, _ := m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
 	m = res.(Model)
 
-	view := m.View()
+	view := m.View().Content
 	if !strings.Contains(view, "requests") || !strings.Contains(view, "lodash") {
 		t.Fatalf("expected packages in initial view:\n%s", view)
 	}
@@ -46,7 +46,7 @@ func TestTUINavigationSearchFilterDeleteVerify(t *testing.T) {
 	// Move down/up & toggle detail pane
 	m = sendKey(m, "j")
 	m = sendSpecial(m, tea.KeyEnter)
-	if !strings.Contains(m.View(), "SHA-256:") {
+	if !strings.Contains(m.View().Content, "SHA-256:") {
 		t.Fatalf("expected detail pane with SHA-256")
 	}
 	m = sendKey(m, "k")
@@ -81,11 +81,11 @@ func TestTUINavigationSearchFilterDeleteVerify(t *testing.T) {
 
 	// Storage tab & Misses tab + clear misses
 	m = sendKey(m, "2")
-	if !strings.Contains(m.View(), "Unique Blobs:") {
+	if !strings.Contains(m.View().Content, "Unique Blobs:") {
 		t.Fatalf("expected storage summary in tab 2")
 	}
 	m = sendKey(m, "3")
-	if !strings.Contains(m.View(), "/pypi/simple/missing/") {
+	if !strings.Contains(m.View().Content, "/pypi/simple/missing/") {
 		t.Fatalf("expected miss in tab 3")
 	}
 	m = sendKey(m, "c")
@@ -123,7 +123,7 @@ func TestTUINavigationSearchFilterDeleteVerify(t *testing.T) {
 	if got := truncate("a-very-long-package-name", 8); len(got) == 0 || !strings.HasSuffix(got, "…") {
 		t.Fatalf("unexpected truncate: %q", got)
 	}
-	_, cmd := m.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("q")})
+	_, cmd := m.Update(tea.KeyPressMsg{Code: 'q', Text: "q"})
 	if cmd == nil {
 		t.Fatal("expected tea.Quit command on 'q'")
 	}
