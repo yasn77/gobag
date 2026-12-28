@@ -5,8 +5,8 @@ import (
 	"image"
 	"strings"
 
-	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
+	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/yasn77/gobag/internal/store"
 	"github.com/yasn77/gobag/internal/ui"
 )
@@ -80,7 +80,7 @@ func Run(st *store.Store, bagLabel string, readOnly bool) error {
 
 // RunWithOptions launches the interactive Bubble Tea TUI program with custom Options.
 func RunWithOptions(st *store.Store, bagLabel string, readOnly bool, opts Options) error {
-	p := tea.NewProgram(NewWithOptions(st, bagLabel, readOnly, opts), tea.WithAltScreen())
+	p := tea.NewProgram(NewWithOptions(st, bagLabel, readOnly, opts))
 	_, err := p.Run()
 	return err
 }
@@ -130,7 +130,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nextSplashTick()
 
-	case tea.KeyMsg:
+	case tea.KeyPressMsg:
 		key := msg.String()
 
 		if m.splashActive {
@@ -257,9 +257,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-func (m Model) View() string {
+func (m Model) View() tea.View {
 	if m.splashActive {
-		return m.renderSplash()
+		return altScreenView(m.renderSplash())
 	}
 	titleStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#38BDF8"))
 	mutedStyle := lipgloss.NewStyle().Foreground(lipgloss.Color("#94A3B8"))
@@ -379,7 +379,13 @@ func (m Model) View() string {
 		b.WriteString(lipgloss.NewStyle().Foreground(lipgloss.Color("#34D399")).Render("→ "+m.statusMsg) + "\n")
 	}
 	b.WriteString(mutedStyle.Render("Keys: Tab/1-3 switch views · j/k move · Enter details · / search · f filter · d delete · v verify · g gc · c clear misses · r refresh · q quit"))
-	return b.String()
+	return altScreenView(b.String())
+}
+
+func altScreenView(content string) tea.View {
+	v := tea.NewView(content)
+	v.AltScreen = true
+	return v
 }
 
 func truncate(s string, maxLen int) string {

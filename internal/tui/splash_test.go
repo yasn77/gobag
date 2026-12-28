@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	tea "github.com/charmbracelet/bubbletea"
+	tea "charm.land/bubbletea/v2"
 	"github.com/yasn77/gobag/internal/store"
 )
 
@@ -52,7 +52,7 @@ func TestSplashLifecycleAndSkip(t *testing.T) {
 	if cmd := m.Init(); cmd == nil {
 		t.Fatal("expected non-nil tick cmd from Init during splash")
 	}
-	splashView := m.View()
+	splashView := m.View().Content
 	if !strings.Contains(splashView, "gobag") || !strings.Contains(splashView, "press any key") {
 		t.Fatalf("expected splash banner in view")
 	}
@@ -81,7 +81,7 @@ func TestSplashLifecycleAndSkip(t *testing.T) {
 
 	// 'q' during splash quits cleanly
 	m3 := NewWithOptions(st, "demo-bag", false, Options{NoSplash: false})
-	_, quitCmd := m3.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("q")})
+	_, quitCmd := m3.Update(tea.KeyPressMsg{Code: 'q', Text: "q"})
 	if quitCmd == nil {
 		t.Fatal("expected tea.Quit on 'q' during splash")
 	}
