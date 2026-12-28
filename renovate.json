@@ -37,6 +37,12 @@
       "semanticCommitType": "docs"
     },
     {
+      "description": "Hold hugo-extended below 0.156: the lotusdocs v0.3.0 theme (latest) uses .Site.Data and .Site.LanguageCode, which Hugo removed in 0.156, so docs:build fails on newer Hugo",
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["hugo-extended"],
+      "allowedVersions": "<0.156.0"
+    },
+    {
       "description": "Separate major updates for manual review",
       "matchUpdateTypes": ["major"],
       "labels": ["dependencies", "major"]
