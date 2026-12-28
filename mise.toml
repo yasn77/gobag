@@ -2,7 +2,7 @@
 go = "1.27.5"
 golangci-lint = "2.16"
 goreleaser = "2.20.7"
-hugo-extended = "0.147"
+hugo-extended = "0.173.2"
 
 [env]
 CGO_ENABLED = "0"
