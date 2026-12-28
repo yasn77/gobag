@@ -3,7 +3,7 @@ module github.com/yasn77/gobag
 go 1.26.0
 
 require (
-	github.com/charmbracelet/bubbles v1.0.1
+	github.com/charmbracelet/bubbles/v2 v2.2.2
 	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.1
 	github.com/google/go-containerregistry v0.22.1
