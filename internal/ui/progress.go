@@ -6,7 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/charmbracelet/bubbles/progress"
+	"charm.land/bubbles/v2/progress"
+	"charm.land/lipgloss/v2"
 )
 
 // ProgressBar renders rich visual progress for transfers, sync, pack/unpack, and verification.
@@ -30,7 +31,7 @@ func (t *Theme) NewProgressBar(label string, total int64, isBytes bool) *Progres
 	if t.NoColor {
 		opts = append(opts, progress.WithoutPercentage())
 	} else {
-		opts = append(opts, progress.WithGradient("#38BDF8", "#10B981"))
+		opts = append(opts, progress.WithColors(lipgloss.Color("#38BDF8"), lipgloss.Color("#10B981")))
 	}
 	return &ProgressBar{
 		theme:   t,
@@ -116,7 +117,7 @@ func (p *ProgressBar) renderLocked(detail string, final bool) {
 
 	if !p.theme.IsTTY {
 		if final {
-			_, _ = fmt.Fprintf(p.theme.Out, "✓ %s (%s%s) %s\n", p.label, countStr, speed, detail)
+			_, _ = lipgloss.Fprintf(p.theme.Out, "✓ %s (%s%s) %s\n", p.label, countStr, speed, detail)
 		}
 		return
 	}
@@ -127,11 +128,11 @@ func (p *ProgressBar) renderLocked(detail string, final bool) {
 		suffix += "  " + p.theme.Muted.Render(detail)
 	}
 	if final {
-		_, _ = fmt.Fprintf(p.theme.Out, "\r\033[K%s %s  %s  %s\n",
+		_, _ = lipgloss.Fprintf(p.theme.Out, "\r\033[K%s %s  %s  %s\n",
 			p.theme.Success.Render("✓"), p.theme.Bold.Render(p.label), barView, suffix)
 		return
 	}
-	_, _ = fmt.Fprintf(p.theme.Out, "\r\033[K  %s  %s  %s",
+	_, _ = lipgloss.Fprintf(p.theme.Out, "\r\033[K  %s  %s  %s",
 		p.theme.Bold.Render(p.label), barView, suffix)
 }
 

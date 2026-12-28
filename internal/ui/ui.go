@@ -6,8 +6,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/charmbracelet/lipgloss"
-	"github.com/charmbracelet/lipgloss/table"
+	"charm.land/lipgloss/v2"
+	"charm.land/lipgloss/v2/table"
 )
 
 // Theme defines the visual palette and styles for gobag CLI output.
@@ -107,35 +107,35 @@ func (t *Theme) Header(title, subtitle string) {
 		line += "  " + t.Subtitle.Render(subtitle)
 	}
 	if t.NoColor {
-		_, _ = fmt.Fprintln(t.Out, line)
+		_, _ = lipgloss.Fprintln(t.Out, line)
 		return
 	}
-	_, _ = fmt.Fprintln(t.Out, t.Panel.Render(line))
+	_, _ = lipgloss.Fprintln(t.Out, t.Panel.Render(line))
 }
 
 // PrintSuccess prints a styled success line.
 func (t *Theme) PrintSuccess(format string, args ...any) {
 	msg := fmt.Sprintf(format, args...)
-	_, _ = fmt.Fprintf(t.Out, "%s %s\n", t.Success.Render("✓"), msg)
+	_, _ = lipgloss.Fprintf(t.Out, "%s %s\n", t.Success.Render("✓"), msg)
 }
 
 // PrintWarn prints a styled warning line.
 func (t *Theme) PrintWarn(format string, args ...any) {
 	msg := fmt.Sprintf(format, args...)
-	_, _ = fmt.Fprintf(t.Out, "%s %s\n", t.Warn.Render("!"), msg)
+	_, _ = lipgloss.Fprintf(t.Out, "%s %s\n", t.Warn.Render("!"), msg)
 }
 
 // PrintInfo prints an informational line.
 func (t *Theme) PrintInfo(format string, args ...any) {
 	msg := fmt.Sprintf(format, args...)
-	_, _ = fmt.Fprintf(t.Out, "%s %s\n", t.Brand.Render("•"), msg)
+	_, _ = lipgloss.Fprintf(t.Out, "%s %s\n", t.Brand.Render("•"), msg)
 }
 
 // PrintError prints a styled error line with an optional actionable hint.
 func (t *Theme) PrintError(msg, hint string) {
-	_, _ = fmt.Fprintf(t.Err, "%s %s\n", t.Error.Render("✗"), msg)
+	_, _ = lipgloss.Fprintf(t.Err, "%s %s\n", t.Error.Render("✗"), msg)
 	if hint != "" {
-		_, _ = fmt.Fprintf(t.Err, "  %s %s\n", t.Muted.Render("Hint:"), hint)
+		_, _ = lipgloss.Fprintf(t.Err, "  %s %s\n", t.Muted.Render("Hint:"), hint)
 	}
 }
 
@@ -168,16 +168,16 @@ func (t *Theme) PrintCard(title string, items []KV) {
 		}
 	}
 	if t.NoColor {
-		_, _ = fmt.Fprintln(t.Out, b.String())
+		_, _ = lipgloss.Fprintln(t.Out, b.String())
 		return
 	}
-	_, _ = fmt.Fprintln(t.Out, t.Panel.Render(b.String()))
+	_, _ = lipgloss.Fprintln(t.Out, t.Panel.Render(b.String()))
 }
 
 // PrintTable renders a styled data table.
 func (t *Theme) PrintTable(headers []string, rows [][]string) {
 	if len(rows) == 0 {
-		_, _ = fmt.Fprintln(t.Out, t.Muted.Render("(no items)"))
+		_, _ = lipgloss.Fprintln(t.Out, t.Muted.Render("(no items)"))
 		return
 	}
 
@@ -201,7 +201,7 @@ func (t *Theme) PrintTable(headers []string, rows [][]string) {
 				return lipgloss.NewStyle().Foreground(lipgloss.Color("#F8FAFC")).Padding(0, 1)
 			})
 	}
-	_, _ = fmt.Fprintln(t.Out, tbl.Render())
+	_, _ = lipgloss.Fprintln(t.Out, tbl.Render())
 }
 
 // BarItem represents one row in a horizontal visual bar chart.
@@ -256,10 +256,10 @@ func (t *Theme) PrintBarChart(title string, items []BarItem, barWidth int) {
 		}
 	}
 	if t.NoColor {
-		_, _ = fmt.Fprintln(t.Out, b.String())
+		_, _ = lipgloss.Fprintln(t.Out, b.String())
 		return
 	}
-	_, _ = fmt.Fprintln(t.Out, t.Panel.Render(b.String()))
+	_, _ = lipgloss.Fprintln(t.Out, t.Panel.Render(b.String()))
 }
 
 // HumanBytes formats a byte count using IEC units (KiB, MiB, GiB).
